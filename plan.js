@@ -136,7 +136,7 @@
   function mark(log, a, q, today) {
     const k = job(q), I = ids(q), old = log.jobs[k];
     if (a === 'stop') { const add = I.filter(i => !log.stop[i]); add.forEach(i => log.stop[i] = today); return { ids: add }; }
-    const e = Object.assign({ n: 0, last: 0, res: '', at: 0, until: 0, back: 0, sent: 0, ans: 0, was: 0, a0: 0, l0: 0, seen: '', seenSum: 0, total: q.total }, old, { total: q.total, ids: [...new Set([...(old ? old.ids : []), ...I])] });
+    const e = Object.assign({ n: 0, last: 0, res: '', at: 0, until: 0, back: 0, sent: 0, ans: 0, was: 0, a0: 0, l0: 0, seen: '', seenSum: 0, total: q.total }, old, { total: q.total, ids: [...new Set([...(old ? old.ids : []), ...own(q)])] });
     if (a === 'sent') { if (e.res === 'later') { e.n = 0; e.back = 1; } e.l0 = e.sent ? e.last : 0; e.n++; e.sent++; e.last = today; e.res = ''; }
     else { e.a0 = e.ans; e.res = a; e.at = today; if (a === 'replied' || a === 'later') e.ans = 1; if (a === 'later') { e.until = today + LATER * DAY; e.was = e.n; e.n = 0; e.back = 1; } }
     log.jobs[k] = e; return { k, old, now: sig(e) };
