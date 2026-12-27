@@ -97,7 +97,10 @@
     title: [/^(job |quote |estimate |project )?(title|name|description)$/i, /title|description|service|project|job/i],
     jobno: [/^(job|project|work ?order)( ?(#|no\.?|num(ber)?|id))$/i]
   };
+  /* A heading typed on two lines in Excel is one heading. */
+  const oneLine = h => (h || []).map(c => norm(c).replace(/\s+/g, ' '));
   function guess(head) {
+    head = oneLine(head);
     const map = {}, used = new Set();
     for (const f of ['phone', 'email', 'cur', 'status', 'total', 'sent', 'client', 'num', 'jobno', 'title']) {
       map[f] = -1;
@@ -215,7 +218,7 @@
   /* opts: {map, buckets, dateStyle, today(UTC midnight ms), headerIndex} */
   function analyse(rows, opts = {}) {
     const h = opts.headerIndex != null ? { index: opts.headerIndex, map: guess(rows[opts.headerIndex]) } : findHeader(rows);
-    const head = rows[h.index] || [], map = Object.assign({}, h.map, opts.map || {});
+    const head = oneLine(rows[h.index]), map = Object.assign({}, h.map, opts.map || {});
     const body = rows.slice(h.index + 1);
     /* A column headed only "Quote" or "Estimate" is the amount when its cells look like money. Plain numbers count when nearly all are round, as prices are and quote numbers are not. */
     const quoteCol = () => {
@@ -333,7 +336,7 @@
       if (age !== null && age < 0) { out.skipped.future++; age = null; sent = null; }
       const num = at(r, 'num');
       let client = at(r, 'client') || group;
-      const last = raw[raw.length - 1], no = refused.some(i => done(norm(r[i]))) || why.some(i => !NAY.test(norm(r[i]))), visit = i => { const d = /booked/i.test(head[i]) ? date(norm(r[i]), style) : null; return d !== null && sent !== null && d <= sent; }, yes = no || restCols.some(i => { const c = norm(r[i]); return c.length < 60 && SAID.test(c) && /^(won|lost)$/.test(bucket(c)); }) || finCols.some(i => !(/^install|^booked/i.test(head[i]) && !done(norm(r[i])) && (!/\d/.test(norm(r[i])) || /\b(before|by|after|around|within|prefers?|wants?|ideally|weeks?|wks?|months?|asap)\b/i.test(norm(r[i])))) && !NAY.test(norm(r[i])) && !/^[^\w]*0+([.,]0+)?$|^(tb[acd]|not?\b|pending|await|waiting|unpaid|due|owing|required?|needed|requested|\?)/i.test(norm(r[i]))) || [...noteCols, ...logCols, ...liveCols].some(i => OVER(undated(norm(r[i]))) && !(logCols.includes(i) && CHASE.test(head[i]) && DID.test(norm(r[i])))) || asks.some(i => /interested/i.test(head[i]) && !/^not\b/i.test(head[i]) && /^(n|no|nope)[.!]?$/i.test(norm(r[i]))) || [...okCols, ...either].some(i => done(norm(r[i])) && !visit(i)), note = [...new Set([...sideCols.filter(i => !NAY.test(norm(r[i])) && !/^\W*0+([.,]0+)?$/.test(norm(r[i]))).map(i => head[i] + ': ' + norm(r[i])), ...asks.filter(i => /^(n|no|nope|y|yes|yep)[.!]?$/i.test(norm(r[i]))).map(i => head[i] + ': ' + norm(r[i])), ...sayCols.map(i => norm(r[i])).filter(c => !NAY.test(c) && /\p{L}{2}/u.test(c) && !/^yes$/i.test(c)), ...logCols.map(i => norm(r[i])).filter(c => /\p{L}{2}/u.test(c) && !/^(yes|no)$/i.test(c)), ...blankCols.map(i => norm(r[i])).filter(c => /\p{L}{2}/u.test(c)), ...netCols.filter(i => yesCols.includes(i) ? /^(y|yes|x|true|✓|✔)$/i.test(norm(r[i])) : /\s/.test(norm(r[i])) && OVER(undated(norm(r[i])))).map(i => head[i] + ': ' + norm(r[i]))])].join(' / ').slice(0, 240);
+      const last = raw[raw.length - 1], no = refused.some(i => done(norm(r[i]))) || why.some(i => !NAY.test(norm(r[i]))), visit = i => { const d = /booked/i.test(head[i]) ? date(norm(r[i]), style) : null; return d !== null && sent !== null && d <= sent; }, yes = no || restCols.some(i => { const c = norm(r[i]); return c.length < 60 && SAID.test(c) && /^(won|lost)$/.test(bucket(c)); }) || finCols.some(i => !(/^install|^booked/i.test(head[i]) && !done(norm(r[i])) && (!/\d/.test(norm(r[i])) || /\b(before|by|after|around|within|prefers?|wants?|ideally|weeks?|wks?|months?|asap)\b/i.test(norm(r[i])))) && !NAY.test(norm(r[i])) && !/^[^\w]*0+([.,]0+)?$|^(tb[acd]|not?\b|pending|await|waiting|unpaid|due|owing|required?|needed|requested|\?)/i.test(norm(r[i]))) || [...noteCols, ...logCols, ...liveCols].some(i => OVER(undated(norm(r[i]))) && !(logCols.includes(i) && CHASE.test(head[i]) && DID.test(norm(r[i])))) || asks.some(i => /^((is |are )?(still|customer|client|they|he|she) )?(still )?interested( in (the )?(quote|job|work|going ahead))?( ?\(?y(es)? ?\/ ?no?\)?)? ?\??$/i.test(head[i]) && /^(n|no|nope)[.!]?$/i.test(norm(r[i]))) || [...okCols, ...either].some(i => done(norm(r[i])) && !visit(i)), note = [...new Set([...sideCols.filter(i => !NAY.test(norm(r[i])) && !/^\W*0+([.,]0+)?$/.test(norm(r[i]))).map(i => head[i] + ': ' + norm(r[i])), ...asks.filter(i => /^(n|no|nope|y|yes|yep)[.!]?$/i.test(norm(r[i])) || /\p{L}{2}/u.test(norm(r[i])) && !NAY.test(norm(r[i])) && !sideCols.includes(i) && !sayCols.includes(i) && !logCols.includes(i)).map(i => head[i] + ': ' + norm(r[i])), ...sayCols.map(i => norm(r[i])).filter(c => !NAY.test(c) && /\p{L}{2}/u.test(c) && !/^yes$/i.test(c)), ...logCols.map(i => norm(r[i])).filter(c => /\p{L}{2}/u.test(c) && !/^(yes|no)$/i.test(c)), ...blankCols.map(i => norm(r[i])).filter(c => /\p{L}{2}/u.test(c)), ...netCols.filter(i => yesCols.includes(i) ? /^(y|yes|x|true|✓|✔)$/i.test(norm(r[i])) : /\s/.test(norm(r[i])) && OVER(undated(norm(r[i])))).map(i => head[i] + ': ' + norm(r[i]))])].join(' / ').slice(0, 240);
       if (no && isResult && !status && b === 'open') { b = 'lost'; out.blankOpen--; }
       if (num && last && last.num.toLowerCase() === num.toLowerCase()) {
         if (!client) client = last.client;

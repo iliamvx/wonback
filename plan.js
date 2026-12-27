@@ -45,13 +45,14 @@
     return (t.length ? t : all).sort().join(' ');
   }
   /* "+44 (0)7700 900123": the bracketed zero is only for calls inside the country. */
-  const phone = v => { for (const part of String(v ?? '').replace(/[\u200b-\u200f\u202a-\u202e\u2060-\u2069\ufeff]|^\s*['’](?=[+\d])/g, '').replace(/\((\+\d{1,3})\)/g, '$1 ').replace(/(\+\d{1,3}[\s.\-]*)\(0\)/g, '$1').split(/[\/,;]|\bor\b|\be?xt?\.?\s*\d+$/i)) { const s = part.replace(/\b(cell|home|work|mobile|mob|phone|ph|tel|[chwmp])\b[.:]?|[()]\s*(?=[()]|$)/gi, '').trim().replace(/\.0$/, ''), d = s.replace(/\D/g, ''); if (d.length >= 8 && d.length <= 15 && !/(\d)\1{6}$/.test(d) && !/^1?0?123456789?0?$/.test(d) && /^\+?[\d\s().\-]+$/.test(s)) return (s[0] === '+' ? '+' : '') + d; } return ''; };
+  const phones = v => { const all = []; for (const part of String(v ?? '').replace(/[\u200b-\u200f\u202a-\u202e\u2060-\u2069\ufeff]|^\s*['’](?=[+\d])/g, '').replace(/\((\+\d{1,3})\)/g, '$1 ').replace(/(\+\d{1,3}[\s.\-]*)\(0\)/g, '$1').split(/[\/,;\n]|\bor\b|\be?xt?\.?\s*\d+$/i)) { const s = part.replace(/\b(cell|home|work|mobile|mob|phone|ph|tel|[chwmp])\b[.:]?|[()]\s*(?=[()]|$)/gi, '').trim().replace(/\.0$/, ''), d = s.replace(/\D/g, ''); if (d.length >= 8 && d.length <= 15 && !/(\d)\1{6}$/.test(d) && !/^1?0?123456789?0?$/.test(d) && /^\+?[\d\s().\-]+$/.test(s)) all.push((s[0] === '+' ? '+' : '') + d); } return all; }, phone = v => phones(v)[0] || '';
   const email = v => { const m = String(v ?? '').trim(); return /^[^\s@,;:?&]+@[^\s@,;:?&]+\.[a-z]{2,}$/i.test(m) && !/^(none|no-?e?mail|na|n\.a|test|unknown|no|no-?reply|do-?not-?reply|x+)@|@(none|no-?e?mail|test|example|unknown)\./i.test(m) ? m : ''; };
   const num = q => low(q.fam || q.num).replace(/^[^\d]+(?=\d)/, '').replace(/^0+(?=\d)/, '').replace(/\s+/g, '');
   const job = q => hash('j' + (q.num ? num(q) + '|' + name(q.client) : name(q.client) + '|' + low(q.title) + '|' + (q.sent ?? '') + (name(q.client) ? '' : '|' + (phone(q.phone).replace(/\D/g, '').slice(-8) || low(email(q.email))))));
   function ids(q) {
-    const o = [], n = name(q.client), p = phone(q.phone).replace(/\D/g, ''), e = low(email(q.email));
-    if (n) o.push(hash('n' + n)); if (p) o.push(hash('p' + p.slice(-8))); if (e) o.push(hash('e' + e));
+    const o = [], n = name(q.client), e = low(email(q.email));
+    /* Every number in the cell, so STOP holds for the one that was texted and for the other one. */
+    if (n) o.push(hash('n' + n)); new Set(phones(q.phone).map(p => p.replace(/\D/g, '').slice(-8))).forEach(p => o.push(hash('p' + p))); if (e) o.push(hash('e' + e));
     return o.length ? o : [job(q)];
   }
   /* log = {stop: {personCode: day}, jobs: {jobCode: {n, last, res, at, until, back, sent, ans, total, ids}}}
