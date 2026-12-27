@@ -1,0 +1,218 @@
+/* WonBack plan: who to message today, what to say, and what came back. No network, no DOM.
+   Rules work per person, not per quote: one card a day, gaps, replies and "do not contact" cover all their quotes. */
+(function (root) {
+  const DAY = 864e5, MAX = 3, GAP = [3, 5, 10], DAILY = 5;
+  const low = s => String(s ?? '').normalize('NFKD').replace(/[\u0300-\u036f]/g, '').trim().toLowerCase();
+  /* Short code, so saved progress shows no names. It is not secret: someone could guess a name or number and compare. */
+  function hash(s) {
+    let a = 0xdeadbeef, b = 0x41c6ce57;
+    for (const c of s) { const n = c.codePointAt(0); a = Math.imul(a ^ n, 2654435761); b = Math.imul(b ^ n, 1597334677); }
+    a = Math.imul(a ^ (a >>> 16), 2246822507) ^ Math.imul(b ^ (b >>> 13), 3266489909);
+    b = Math.imul(b ^ (b >>> 16), 2246822507) ^ Math.imul(a ^ (a >>> 13), 3266489909);
+    return (b >>> 0).toString(36).padStart(7, '0') + (a >>> 0).toString(36).padStart(7, '0');
+  }
+  const BLANK = /^(n\/?a|none|nil|null|unknown|no name|untitled|tb[ac]|test|misc|cash sale|walk-?in|customer|client|homeowner|tenant|owner|resident|-+|\.+|\?+)$/i;
+  const TRADE = /^(heating|cooling|air|hvac|plumbing|electric(al)?|roofing|refrigeration|services?|repairs?|sales|rentals?|llc|inc|ltd|co|corp|pty|plc|gmbh|llp)$/i;
+  /* The person inside a name cell. QuickBooks writes "Customer:Job". Owners add "- 12 Oak St", "(rental)", ", slow pay" or "*". */
+  /* "Smith, John", "De La Cruz, Maria", "smith, john & mary". Not "Karen Schultz, slow pay" or "Oak Dental, LLC". */
+  const PART = '(?:(?:de|del|della|dela|la|las|los|van|von|der|den|di|da|dos|du|le|san|st\\.?|santa|el|al|bin|ibn|abu|ten|ter) )*', W = "[\\p{L}'’-]+", U = "\\p{Lu}[\\p{L}'’-]*\\.?";
+  const LF = [new RegExp(`^(${PART}${W}), ?(${U}(?: ${U}){0,2}(?: (?:&|and) ${U})?)$`, 'iu'), new RegExp(`^(${U} ${U}), ?(${U}(?: \\p{Lu}\\.?)?)$`, 'u')];
+  function lastFirst(s) {
+    for (const [i, re] of LF.entries()) {
+      const m = s.match(re); if (!m) continue;
+      const low1 = s === s.toLowerCase(), first = m[2].split(/ (?:&|and) | /);
+      if (first.some(w => TRADE.test(w) || ODD.test(w)) || TRADE.test(m[1])) return null;
+      if (!i && !low1 && !first.every(w => /^\p{Lu}/u.test(w))) return null;
+      return [m[1], m[2]];
+    }
+    return null;
+  }
+  function base(v) {
+    const raw = String(v ?? '').trim(); let s = (raw.split(':')[0] || raw).trim();
+    s = s.replace(/^[*#\s]+/, ''); const cut = s.replace(/\s*[\[*|].*$|\s+[-–—(\/].*$/, '').replace(/[\s,;]+$/, '');
+    if (cut) s = cut;
+    if (!lastFirst(s)) { const i = s.indexOf(','); if (i > 0 && !/^\s*\p{L}\.?(\s|$)/u.test(s.slice(i + 1))) s = s.slice(0, i); }
+    /* "Miller - 12 Oak St" and "Miller - 9 Elm St" may be two people, so a lone surname keeps its ending. */
+    return s.trim() || raw;
+  }
+  const who = v => { const b = base(v), raw = String(v ?? '').trim(); return /\s/.test(b) || !/[-–—(]/.test(raw) ? b : raw.split(':')[0]; };
+  function name(v) {
+    const s = low(who(v)); if (BLANK.test(s)) return '';
+    const all = s.replace(/['’.]/g, '').split(/[^\p{L}\p{N}]+/u).filter(Boolean);
+    const words = all.filter(w => !/^(mr|mrs|ms|miss|dr|jr|sr|llc|inc|ltd|pty|co|corp|the|and)$/.test(w)), long = words.filter(w => w.length > 1 || /\d/.test(w));
+    /* Initials matter only when little else is left: J. Smith is not R. Smith. */
+    const t = long.length > 1 && !long.every(w => TRADE.test(w)) ? long : words;
+    return (t.length ? t : all).sort().join(' ');
+  }
+  /* "+44 (0)7700 900123": the bracketed zero is only for calls inside the country. */
+  const phone = v => { for (const part of String(v ?? '').replace(/(\+\d{1,3}[\s.\-]*)\(0\)/g, '$1').split(/[\/,;]|\bor\b|\be?xt?\.?\s*\d+$/i)) { const s = part.replace(/\b(cell|home|work|mobile|mob|phone|ph|tel|[chwmp])\b[.:]?|[()]\s*(?=[()]|$)/gi, '').trim().replace(/\.0$/, ''), d = s.replace(/\D/g, ''); if (d.length >= 8 && d.length <= 15 && !/(\d)\1{6}$/.test(d) && !/^1?0?123456789?0?$/.test(d) && /^\+?[\d\s().\-]+$/.test(s)) return (s[0] === '+' ? '+' : '') + d; } return ''; };
+  const email = v => { const m = String(v ?? '').trim(); return /^[^\s@,;:?&]+@[^\s@,;:?&]+\.[a-z]{2,}$/i.test(m) && !/^(none|no-?e?mail|na|n\.a|test|unknown|no|no-?reply|do-?not-?reply|x+)@|@(none|no-?e?mail|test|example|unknown)\./i.test(m) ? m : ''; };
+  const num = q => low(q.fam || q.num).replace(/^[^\d]+(?=\d)/, '').replace(/^0+(?=\d)/, '').replace(/\s+/g, '');
+  const job = q => hash('j' + (q.num ? num(q) + '|' + name(q.client) : name(q.client) + '|' + low(q.title) + '|' + (q.sent ?? '')));
+  function ids(q) {
+    const o = [], n = name(q.client), p = phone(q.phone).replace(/\D/g, ''), e = low(email(q.email));
+    if (n) o.push(hash('n' + n)); if (p) o.push(hash('p' + p.slice(-8))); if (e) o.push(hash('e' + e));
+    return o.length ? o : [job(q)];
+  }
+  /* log = {stop: {personCode: day}, jobs: {jobCode: {n, last, res, at, until, back, sent, ans, total, ids}}}
+     n = messages in this round, sent = all messages, res = ''|replied|later|won|lost, at = day of the mark. */
+  const empty = () => ({ stop: Object.create(null), jobs: Object.create(null) });
+  const stopped = (q, log) => ids(q).some(i => log.stop[i]);
+  const LATER = 30, PAUSE = 14, OLD = 180;
+  /* A later export may leave finished jobs out, so keep the result once the file has shown it. True when something changed. */
+  function remember(quotes, log) {
+    const file = new Map(); let diff = false;
+    for (const q of quotes) { const k = job(q); if (log.jobs[k] && log.jobs[k].sent) file.has(k) ? file.get(k).push(q) : file.set(k, [q]); }
+    for (const [k, f] of file) {
+      const hit = f.find(q => q.bucket === 'won'), seen = hit ? 'won' : f.every(q => q.bucket === 'lost') ? 'lost' : f.some(q => q.bucket === 'open') ? '' : log.jobs[k].seen || '', e = log.jobs[k], sum = hit ? hit.total : e.seenSum || 0;
+      if ((e.seen || '') !== seen || (hit && e.seenSum !== sum)) { log.jobs[k] = Object.assign({}, e, { seen, seenSum: seen === 'won' ? sum : 0 }); diff = true; }
+    }
+    return diff;
+  }
+  function plan(list, log, today, quotes, blind) {
+    const g = { held: [], sold: [], due: [], wait: [], talk: [], done: [], stop: [], old: [], later: [], marked: [] }, used = new Map(), by = new Map(), state = new Map(), seen = new Set();
+    for (const k in log.jobs) for (const i of log.jobs[k].ids) by.has(i) ? by.get(i).add(k) : by.set(i, new Set([k]));
+    if (by.size) for (const q of quotes || list) { const k = job(q), b = state.get(k); state.set(k, b === 'open' || q.bucket === 'open' ? 'open' : q.bucket); }
+    const people = Object.keys(log.jobs).filter(k => log.jobs[k].sent && log.jobs[k].last === today);
+    const held = new Set(); for (const q of quotes || list) if (q.hold) ids(q).forEach(i => held.add(i));
+    for (const q0 of list) {
+      const I = ids(q0), k = job(q0), e = log.jobs[k], q = Object.assign({}, q0, { k, n: 0, res: e ? e.res : '', back: !!(e && e.back), sent0: e ? e.sent : 0 });
+      if (I.some(i => log.stop[i])) { g.stop.push(q); if (!I.some(i => seen.has(i))) g.marked.push(Object.assign({}, q, { res: 'stop' })); I.forEach(i => seen.add(i)); continue; }
+      if (I.some(i => held.has(i))) { g.held.push(q); continue; }
+      if (q.sold) { g.sold.push(q); continue; }
+      if (e && e.seen && blind) { q.saw = e.seen; g.sold.push(q); continue; }
+      if (q.res === 'won' || q.res === 'lost') { g.marked.push(q); continue; }
+      if (q.res === 'later' && e.until > today) { q.due = Math.round((e.until - today) / DAY); g.later.push(q); continue; }
+      if (q.res === 'later') { q.res = ''; q.back = true; }
+      if (q.res === 'replied') { g.talk.push(q); continue; }
+      const keys = new Set(); I.forEach(i => (by.get(i) || []).forEach(x => keys.add(x)));
+      /* What happened after this quote was sent counts against it. Older history does not hide a new quote. */
+      let last = -Infinity, count = 0, pause = 0, no = 0;
+      for (const x of keys) {
+        const j = log.jobs[x], after = x === k || q.sent === null || q.sent === undefined || Math.max(j.last, j.at || 0) >= q.sent;
+        if (j.n || j.sent) last = Math.max(last, j.sent ? j.last : -Infinity);
+        if (after) count += j.n;
+        const open = state.get(x) === 'open';
+        if (x !== k && after && j.res === 'replied' && open) pause = Math.max(pause, PAUSE - Math.round((today - j.at) / DAY));
+        if (x !== k && after && j.res === 'later' && j.until > today) pause = Math.max(pause, Math.round((j.until - today) / DAY));
+        if (x !== k && after && j.res === 'lost') no = Math.max(no, OLD - Math.round((today - j.at) / DAY));
+      }
+      q.n = Math.min(count, MAX - 1); q.own = e ? Math.min(e.n, q.n) : 0; if (q.own && q.n === 2) q.own = 2;
+      if (e && e.n) g.talk.push(q);
+      if (count >= MAX) { g.done.push(q); continue; }
+      const left = Math.max(count === 0 && !q.back && q.age !== null ? GAP[0] - q.age : 0, last > -Infinity ? GAP[Math.max(1, count)] - Math.round((today - last) / DAY) : 0, pause, no);
+      q.no = no > 0;
+      if (left > 0) { q.due = left; g.wait.push(q); continue; }
+      const first = I.map(i => used.get(i)).find(Boolean);
+      if (first) { first.others++; I.forEach(i => used.set(i, first)); continue; }
+      q.others = 0;
+      if (q.age !== null && q.age > OLD && !q.back) { g.old.push(q); continue; }
+      I.forEach(i => used.set(i, q)); g.due.push(q);
+    }
+    g.sentToday = people.length;
+    g.today = g.due.slice(0, Math.max(0, DAILY - g.sentToday));
+    return g;
+  }
+  const sig = e => e ? [e.n, e.sent, e.res, e.until].join() : '';
+  /* Apply one mark. Returns what is needed to put it back. */
+  function mark(log, a, q, today) {
+    const k = job(q), I = ids(q), old = log.jobs[k];
+    if (a === 'stop') { const add = I.filter(i => !log.stop[i]); add.forEach(i => log.stop[i] = today); return { ids: add }; }
+    const e = Object.assign({ n: 0, last: 0, res: '', at: 0, until: 0, back: 0, sent: 0, ans: 0, was: 0, a0: 0, l0: 0, seen: '', seenSum: 0, total: q.total }, old, { total: q.total, ids: [...new Set([...(old ? old.ids : []), ...I])] });
+    if (a === 'sent') { if (e.res === 'later') { e.n = 0; e.back = 1; } e.l0 = e.sent ? e.last : 0; e.n++; e.sent++; e.last = today; e.res = ''; }
+    else { e.a0 = e.ans; e.res = a; e.at = today; if (a === 'replied' || a === 'later') e.ans = 1; if (a === 'later') { e.until = today + LATER * DAY; e.was = e.n; e.n = 0; e.back = 1; } }
+    log.jobs[k] = e; return { k, old, now: sig(e) };
+  }
+  /* False when the entry was changed since, for example in another tab. Then nothing is touched. */
+  function undo(log, u) {
+    if (u.ids) { u.ids.forEach(i => delete log.stop[i]); return true; }
+    if (sig(log.jobs[u.k]) !== u.now) return false;
+    if (u.old) log.jobs[u.k] = u.old; else delete log.jobs[u.k];
+    return true;
+  }
+  /* "I sent it" was a mistake: take one message off. */
+  function unsend(log, q) {
+    const k = job(q), o = log.jobs[k]; if (!o || !o.sent) return;
+    if (o.sent === 1 && !o.back) { delete log.jobs[k]; return; }
+    log.jobs[k] = Object.assign({}, o, { n: Math.max(0, o.n - 1), sent: o.sent - 1, last: o.l0 || o.last, l0: 0 });
+  }
+  /* Put a marked customer back without touching anything else. */
+  function putBack(log, q) {
+    if (stopped(q, log)) return ids(q).forEach(i => delete log.stop[i]);
+    const k = job(q), o = log.jobs[k]; if (!o) return;
+    if (!o.sent) { delete log.jobs[k]; return; }
+    const e = log.jobs[k] = Object.assign({}, o, { res: '', until: 0, ans: o.a0 });
+    if (o.res === 'later' && o.was) { e.n = o.was; e.back = 0; }
+  }
+  /* Jobs the owner messaged about that are now won, by the file or by their own mark. One job counts once. */
+  function results(quotes, log, blind, cur) {
+    /* A win from an older file in another currency is counted but never added to this file's money. */
+    const r = { sent: 0, people: 0, replied: 0, won: 0, sum: 0 }, file = new Map(), who = new Map();
+    for (const q of quotes) { const k = job(q); file.has(k) ? file.get(k).push(q) : file.set(k, [q]); }
+    for (const k in log.jobs) {
+      const e = log.jobs[k]; if (!e.sent) continue;
+      const f = blind ? [] : file.get(k) || [], hit = f.find(q => q.bucket === 'won'), won = hit ? true : f.length && f.every(q => q.bucket === 'lost') ? false : f.some(q => q.bucket === 'open') || !e.seen ? e.res === 'won' : e.seen === 'won';
+      r.sent += e.sent; if (won && !hit && !f[0] && cur && e.cur && e.cur !== cur) { r.won++; r.apart = (r.apart || 0) + 1; } else if (won) { r.won++; r.sum += hit ? hit.total : f[0] ? (f.find(q => q.total === e.total) || f[0]).total : e.seenSum || e.total; }
+      const p = e.ids.map(i => who.get(i)).find(Boolean) || { back: false };
+      p.back = p.back || won || !!e.ans; e.ids.forEach(i => who.set(i, p));
+    }
+    const P = new Set(who.values()); r.people = P.size; r.replied = [...P].filter(p => p.back).length;
+    return r;
+  }
+  /* Names like "Miller - 12 Oak St" and "KAREN SCHULTZ" are tidied. A first name is used only when the file makes it certain. */
+  const ODD = /[!?$#]|\b(slow|payer|pays?|cheap|vip|difficult|angry|rude|owes?|credit|haggl\w*|never|always|bad|hates?|problem|trouble|warning|avoid|refus\w*|careful|beware|use|pita|idiot|jerk|asshole|moron|nightmare|notes?|cod|only|pay|deposit|nuts|crazy|husband|wife|call|text|email)\b/i;
+  /* Safe by default: a name is used only when it looks like one. Anything else gets a plain "Hi". */
+  function hello(q) {
+    const cap = v => v.toLowerCase().replace(/(^|[\s-]|['’](?!s(?![\p{L}])))\p{L}/gu, c => c.toUpperCase());
+    const tidy = v => { v = base(v); return v === v.toLowerCase() || (v.length > 3 && v === v.toUpperCase() && /\p{L} \p{L}|, /u.test(v) && !/\b(HOA|LLC|INC|LTD|HVAC|USA)\b/.test(v)) ? cap(v) : v; };
+    const fine = v => {
+      const w = v.split(/\s+/), firm = TRADE.test(w[w.length - 1].replace(/\.$/, ''));
+      return !!v && v.length <= 45 && !BLANK.test(v) && !ODD.test(v) && w.length <= (firm ? 6 : 5) && /\p{L}{2}/u.test(v) &&
+        w.every(x => /^(\p{Lu}[\p{L}'’.-]*,?|&|and|of|the|de|del|la|van|von|der|den|di|da|du|le|bin|al)$/u.test(x)) ? v : '';
+    };
+    if (q.first) { const f = fine(tidy(q.first)); if (f) return f; if (!BLANK.test(q.first)) return ''; }
+    const c = tidy(String(q.client || '')); if (/^cash\b/i.test(c)) return '';
+    const m = lastFirst(c); if (!m) return fine(c);
+    return fine(/^(\p{Lu}{2,3}|\p{Lu}\.?)$/u.test(m[1]) ? m[0] : m[1].replace(/( \p{Lu}\.?)+$/u, ''));
+  }
+  /* A job title can hold a private note. Keep only a short, plain part of it, or use the number. */
+  const PRIVATE = /[!?$#*]|\b(customer|client|slow|payer|pay|cheap|vip|discount|price|margin|difficult|angry|rude|lead|competitor|deposit|owes?|cash|note|call|asap|urgent|do not|don't)\b/i;
+  /* A title is used only when it names ordinary trade work. "Bad credit" does not, so the quote number is used. */
+  const WORK = /(?:^|[^\p{L}])(a\/?c|air|hvac|heat\w*|cool\w*|furnace|boiler|duct\w*|mini.?split|split|thermostat|condens\w+|compressor|coil|evaporator|refriger\w+|freezer|chiller|vent\w*|fan|filter|humidifier|zon\w+|units?|systems?|pumps?|water|gas|tank|drain|pipes?|piping|plumb\w*|leak|toilet|shower|bath\w*|kitchen|sink|tap|faucet|electric\w*|wiring|rewire|panel|switch\w*|lights?|lighting|charger|solar|battery|roof\w*|gutters?|siding|window\w*|doors?|floor\w*|paint\w*|fenc\w+|deck\w*|concrete|tiles?|tiling|landscap\w*|install\w*|replac\w*|repair\w*|seal\w*|service|tune.?up|maintenance|inspection|upgrade|remodel|renovation|changeout|swap|clean(ing|out)?)(?![\p{L}])/iu;
+  const EXTRA = /^(\d{1,3}(\.\d+)?(x\d+)?|\d{1,3}(ton|gal|kw|amp|ft|in|sq|seer|k|x)|[x&+]|and|or|for|of|the|with|to|a|in|on|at|new|old|tons?|seer2?|btu|gal|gallons?|kw|amps?|ft|feet|inch|stage|speed|single|dual|two|three|four|multi|full|whole|complete|central|ducted|ductless|wall|ceiling|floor|cassette|packaged?|high|low|efficiency|variable|annual|yearly|seasonal|spring|summer|fall|winter|home|house|homes|office|shop|store|building|room|rooms|bedrooms?|garage|attic|basement|upstairs|downstairs|rooftop|commercial|residential|smart|natural|plan|walk.?in|line|set|lines|control|controls|kit|job|project|work|good|better|best|main|hot|mini|tune|up|tankless|dryer|blower|motors?|capacitors?|insulation|rtu|emergency|preventive|preventative|no|add|added|move|reline)$/;
+  function subject(q) {
+    let t = String(q.title || '').trim().replace(/^(quote|estimate|proposal|bid)\b\s*(for\b)?\s*[:#-]*\s*/i, '');
+    const whole = t; t = t.split(/\s[-–—]\s|[(|;:\n]/)[0].trim();
+    if (t && t.length <= 32 && WORK.test(t) && t.toLowerCase().split(/[^\p{L}\p{N}.\/]+/u).filter(Boolean).every(w => WORK.test(w) || EXTRA.test(w)) && !BLANK.test(t) && !/^\d*$/.test(t) && !PRIVATE.test(t) && !(PRIVATE.test(whole) && !/\s[-–—(|]/.test(whole))) return ' (' + t + ')';
+    const n = String(q.num || '').trim().replace(/^(quote|estimate|proposal|bid)?\.?\s*(no\.?|number)?\s*#?\s*/i, '');
+    return /^[a-z]{0,4}[-#. ]?\d[\d-]{0,11}([-. ]?[a-z]{1,3}\d{0,2})?$/i.test(n) ? ' (no. ' + n + ')' : '';
+  }
+  /* After a question where yes means yes, "If not" is clear. After "is anything wrong?" it would mean the opposite. */
+  const STOP = 'If not, reply STOP and I won\'t message again.', LEAVE = 'If you don\'t want it any more, reply STOP and I won\'t message again.';
+  function message(q, biz, word) {
+    const hey = hello(q), n = q.own ?? q.n, b = String(biz || '').trim(), w = word || 'quote', x = subject(q), change = /\bchange|negotiat/i.test(q.key || '');
+    const hi = 'Hi' + (hey ? ' ' + hey : '') + ', it\'s ' + (b || '[your business name]') + (/\.$/.test(b) ? ' ' : '. ');
+    if (q.back && !n) return hi + `You said later was better for your ${w}${x}. Is now a good time to go ahead? ${LEAVE}`;
+    if (n >= 2) return hi + `This is my last message about your ${w}${x}. If you still want it, let me know. ${STOP}`;
+    if (n === 1) return hi + (change ? `Do you still want that change to your ${w}${x}? Tell me what you need and I'll update it. ${LEAVE}` : `Is anything holding up your ${w}${x}, like price or timing? ${LEAVE}`);
+    if (change) return hi + `About the change to your ${w}${x}: what would you like different? I'll update it for you. ${LEAVE}`;
+    if (q.age === null || q.age > 30) return hi + `Do you still want the work we ${w === 'estimate' ? 'estimated' : 'quoted'}${x}? If yes, I'll check the price is current. ${STOP}`;
+    return hi + `Any questions about the ${w} we sent you${x}? If you'd like to go ahead, let me know. ${LEAVE}`;
+  }
+  /* Saved data can be old, edited or broken: keep only well-formed entries. */
+  function safe(x) {
+    const o = empty(), ok = k => /^[a-z0-9]{14}$/.test(k), obj = v => v && typeof v === 'object' && !Array.isArray(v), num = v => Number.isFinite(v) && v >= 0 ? v : 0;
+    if (!obj(x)) return o;
+    if (obj(x.stop)) for (const k of Object.keys(x.stop)) if (ok(k)) o.stop[k] = num(x.stop[k]) || 1;
+    if (obj(x.jobs)) for (const k of Object.keys(x.jobs)) {
+      const e = x.jobs[k]; if (!ok(k) || !obj(e) || !Number.isInteger(e.n) || e.n < 0 || !Number.isFinite(e.last) || !Array.isArray(e.ids)) continue;
+      const i = e.ids.filter(v => typeof v === 'string' && ok(v)); if (!i.length) continue;
+      const res = ['replied', 'later', 'won', 'lost'].includes(e.res) ? e.res : '';
+      o.jobs[k] = { n: e.n, last: e.last, res, at: num(e.at) || e.last, until: num(e.until), back: e.back ? 1 : 0, was: Number.isInteger(e.was) && e.was > 0 ? e.was : 0, sent: Math.max(num(e.sent), e.n), ans: e.ans || res === 'replied' || res === 'later' ? 1 : 0, a0: e.a0 ? 1 : 0, l0: num(e.l0), seen: ['won', 'lost'].includes(e.seen) ? e.seen : '', seenSum: num(e.seenSum), total: num(e.total), ids: i };
+      if (typeof e.cur === 'string' && /^[A-Z$€£₹.]{1,4}$/i.test(e.cur)) o.jobs[k].cur = e.cur;
+    }
+    return o;
+  }
+  const api = { job, ids, name, hello, stopped, plan, mark, undo, unsend, remember, putBack, results, message, subject, phone, email, safe, empty, MAX, GAP, DAILY };
+  if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.WonBackPlan = api;
+})(typeof self !== 'undefined' ? self : this);
