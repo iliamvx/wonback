@@ -55,6 +55,17 @@
     if (n) o.push(hash('n' + n)); new Set(phones(q.phone).map(p => p.replace(/\D/g, '').slice(-8))).forEach(p => o.push(hash('p' + p))); if (e) o.push(hash('e' + e));
     return o.length ? o : [job(q)];
   }
+  /* An office number beside different people's own mobiles does not make them one customer. STOP still covers it. */
+  let office = new Set();
+  function shared(quotes) {
+    const first = new Map(), out = new Set();
+    for (const q of quotes) {
+      const l = [...new Set(phones(q.phone).map(p => p.replace(/\D/g, '').slice(-8)))], n = name(q.client).split(' ').filter(Boolean); if (l.length < 2 || !n.length) continue;
+      for (const p of l) { const f = first.get(p); if (!f) first.set(p, { l, n }); else if (!f.n.some(w => n.includes(w)) && !f.l.some(x => x !== p && l.includes(x))) out.add(hash('p' + p)); }
+    }
+    return out;
+  }
+  const own = q => { const o = ids(q), l = o.filter(i => !office.has(i)); return l.length ? l : o; };
   /* log = {stop: {personCode: day}, jobs: {jobCode: {n, last, res, at, until, back, sent, ans, total, ids}}}
      n = messages in this round, sent = all messages, res = ''|replied|later|won|lost, at = day of the mark. */
   const empty = () => ({ stop: Object.create(null), jobs: Object.create(null) });
@@ -71,6 +82,7 @@
     return diff;
   }
   function plan(list, log, today, quotes, blind) {
+    office = shared(quotes || list);
     const g = { held: [], sold: [], due: [], wait: [], talk: [], done: [], stop: [], old: [], later: [], marked: [] }, used = new Map(), by = new Map(), state = new Map(), seen = new Set();
     for (const k in log.jobs) for (const i of log.jobs[k].ids) by.has(i) ? by.get(i).add(k) : by.set(i, new Set([k]));
     if (by.size) for (const q of quotes || list) { const k = job(q), b = state.get(k); state.set(k, b === 'open' || q.bucket === 'open' ? 'open' : q.bucket); }
@@ -82,6 +94,7 @@
       const I = ids(q0), k = job(q0), e = log.jobs[k], q = Object.assign({}, q0, { k, n: 0, res: e ? e.res : '', back: !!(e && e.back), sent0: e ? e.sent : 0 });
       if (I.some(i => log.stop[i])) { g.stop.push(q); if (!I.some(i => seen.has(i))) g.marked.push(Object.assign({}, q, { res: 'stop' })); I.forEach(i => seen.add(i)); continue; }
       if (I.some(i => held.has(i))) { g.held.push(q); continue; }
+      if (office.size) I.splice(0, I.length, ...own(q0));
       if (q.sold) { g.sold.push(q); continue; }
       if (e && e.seen && blind) { q.saw = e.seen; g.sold.push(q); continue; }
       if (q.res === 'won' || q.res === 'lost') { g.marked.push(q); continue; }
@@ -158,8 +171,8 @@
       const e = log.jobs[k]; if (!e.sent) continue;
       const f = blind ? [] : file.get(k) || [], hit = f.find(q => q.bucket === 'won'), won = hit ? true : f.length && f.every(q => q.bucket === 'lost') ? false : f.some(q => q.bucket === 'open') || !e.seen ? e.res === 'won' : e.seen === 'won';
       r.sent += e.sent; if (won && !hit && !f[0] && cur && e.cur && e.cur !== cur) { r.won++; r.apart = (r.apart || 0) + 1; } else if (won) { r.won++; r.sum += hit ? hit.total : f[0] ? (f.find(q => q.total === e.total) || f[0]).total : e.seenSum || e.total; }
-      const p = e.ids.map(i => who.get(i)).find(Boolean) || { back: false };
-      p.back = p.back || won || !!e.ans; e.ids.forEach(i => who.set(i, p));
+      const l = e.ids.filter(i => !office.has(i)), I = l.length ? l : e.ids, p = I.map(i => who.get(i)).find(Boolean) || { back: false };
+      p.back = p.back || won || !!e.ans; I.forEach(i => who.set(i, p));
     }
     const P = new Set(who.values()); r.people = P.size; r.replied = [...P].filter(p => p.back).length;
     return r;
@@ -237,6 +250,6 @@
     }
     return o;
   }
-  const api = { fill, gaps, settings, job, ids, name, hello, stopped, plan, mark, undo, unsend, remember, putBack, results, message, subject, phone, email, safe, empty, MAX, GAP, DAILY };
+  const api = { fill, gaps, settings, job, ids, own, name, hello, stopped, plan, mark, undo, unsend, remember, putBack, results, message, subject, phone, email, safe, empty, MAX, GAP, DAILY };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.WonBackPlan = api;
 })(typeof self !== 'undefined' ? self : this);
