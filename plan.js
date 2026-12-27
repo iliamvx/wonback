@@ -88,7 +88,7 @@
       if (q.res === 'later') { q.res = ''; q.back = true; }
       if (q.res === 'replied') { g.talk.push(q); continue; }
       const wins = I.flatMap(i => bought.get(i) || []).filter(w => job(w) !== k && Math.max(w.sent ?? Infinity, (log.jobs[job(w)] || {}).res === 'won' ? log.jobs[job(w)].at : 0) >= (q.sent ?? -Infinity)); q.bought = wins.length > 0;
-      if (wins.some(w => (log.jobs[job(w)] || {}).res === 'won' && T(w) === T(q))) { q.same = true; g.sold.push(q); continue; }
+      if (wins.some(w => (log.jobs[job(w)] || {}).res === 'won' && T(q) && T(w) === T(q))) q.same = true; /* left out of the daily list, but the owner can still pick it */
       const keys = new Set(); I.forEach(i => (by.get(i) || []).forEach(x => keys.add(x)));
       /* What happened after this quote was sent counts against it. Older history does not hide a new quote. */
       let last = -Infinity, count = 0, pause = 0, no = 0;
@@ -110,7 +110,7 @@
       const first = I.map(i => used.get(i)).find(Boolean);
       if (first) { first.others++; I.forEach(i => used.set(i, first)); continue; }
       q.others = 0;
-      if (q.age !== null && q.age > OLD && !q.back) { g.old.push(q); continue; }
+      if (q.same || q.age !== null && q.age > OLD && !q.back) { g.old.push(q); continue; }
       I.forEach(i => used.set(i, q)); g.due.push(q);
     }
     g.sentToday = people.length;
@@ -185,12 +185,12 @@
   /* The owner's own words, kept with gaps where the name, job and business go. */
   const fill = (t, q, biz) => { const h = casual(hello(q)), j = subject(q).replace(/^ \(|\)$/g, ''); return t.replace(/ ?\{name\}/g, m => h ? (m[0] === ' ' ? ' ' : '') + h : '').replace(/ ?\(\{job\}\)/g, () => j ? ' (' + j + ')' : '').replace(/\{job\}/g, () => j && !/^no\. /.test(j) ? j : 'job').replace(/\{business\}(\.?)/g, (m, d) => { const b = String(biz || '').trim() || '[your business name]'; return b + (/[.!?]$/.test(b) ? '' : d); }); };
   /* Turn words written for one person into words for everyone. Returns '' when something about that person is left in them. */
-  const gaps = (t, q, biz) => { const h = casual(hello(q)), full = hello(q), one = full.split(' ')[0], j = subject(q).replace(/^ \(|\)$/g, ''), rx = v => v.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), L0 = '(?<![\\p{L}\\p{N}])', R0 = '(?![\\p{L}\\p{N}])', cut = (s, a, b, f = 'gu', pre = '', post = '') => a ? s.replace(new RegExp(pre + L0 + rx(a) + R0 + post, f), b) : s;
+  const gaps = (t, q, biz) => { const h = casual(hello(q)), full = hello(q), one = full.split(' ')[0], j = subject(q).replace(/^ \(|\)$/g, ''), rx = v => v.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), L0 = '(^|[^\\p{L}\\p{N}])', R0 = '(?![\\p{L}\\p{N}])', /* No lookbehind, also not in a built regex: iPhones before 16.4 refuse it. */ cut = (s, a, b, f = 'gu', pre = L0) => a ? s.replace(new RegExp(pre + rx(a) + R0, f), (m, p) => p + b) : s;
     let s = cut(String(t), String(biz || '').trim(), '{business}'); if (/[.!?]$/.test(String(biz || '').trim())) s = s.replace(/\{business\}(?= \p{Lu}|\s*$)/gu, '{business}.'); s = cut(s, full, '{name}');
     /* A first name is a gap only where it is used as a name, so "Will you" stays as it is. */
-    for (const n of new Set([h, one])) s = cut(s, n, '{name}', 'gu', '(?<=^\\s*|(?:hi|hello|hey|dear|morning|afternoon|evening|thanks|g[\'’]day)(?: there)? )').replace(new RegExp(L0 + rx(n || '\0') + '(?=\\s*[,.!?])', 'gu'), '{name}');
+    for (const n of new Set([h, one])) s = cut(s, n, '{name}', 'gu', '(^\\s*|(?:hi|hello|hey|dear|morning|afternoon|evening|thanks|g[\'’]day)(?: there)? )').replace(new RegExp(L0 + rx(n || '\0') + '(?=\\s*[,.!?])', 'gu'), (m, p) => p + '{name}');
     if (/^will$/i.test(one)) s = s.replace(/^\{name\}(?= (you|we|it|this|that|the)\b)/, one);
-    s = cut(s, j, '{job}', 'giu', /\s/.test(j) ? '' : '(?<=(?:your|the|this|that|\\() ?)');
+    s = cut(s, j, '{job}', 'giu', /\s/.test(j) ? L0 : '((?:your|the|this|that) |\\( ?)');
     /* A nickname, a suburb, "3k", "the 14th" or "Tues" also belongs to one person, though the file does not hold it. */
     if (/^\s*(?:[Hh]i|[Hh]ey|[Hh]ello|[Dd]ear|[Gg]['’]day|(?:[Gg]ood )?(?:[Mm]orning|[Aa]fternoon|[Ee]vening))(?: there)?,? (?!(?:There|Mate|All|Team|Folks|It|Just|This|We|I|Is|Are|Do|Any|Hope|Still)(?![\p{L}]))\p{Lu}\p{L}*/u.test(s) || /(?:[Yy]our|[Tt]he) (?:\p{Ll}+ ){1,3}(?:in|at|on|near) (?!Christmas|Easter|New Year)\p{Lu}\p{Ll}{2,}/u.test(s) || /\b\d+(\.\d+)?\s?(k|grand)\b|\b(one|two|three|four|five|six|seven|eight|nine|ten|twelve|fifteen|twenty) (grand|thousand|hundred)\b|\bthe \d{1,2}(st|nd|rd|th)\b|\b(mon|tues?|weds?|thu|thurs?|fri)\b/i.test(s)) return '';
     /* The owner's own number may stay. Only this customer's number is refused. */
