@@ -65,6 +65,7 @@
     }
     return out;
   }
+  const common = p => office.has(hash('p' + p.replace(/\D/g, '').slice(-8)));
   const own = q => { const o = ids(q), l = o.filter(i => !office.has(i)); return l.length ? l : o; };
   /* log = {stop: {personCode: day}, jobs: {jobCode: {n, last, res, at, until, back, sent, ans, total, ids}}}
      n = messages in this round, sent = all messages, res = ''|replied|later|won|lost, at = day of the mark. */
@@ -90,9 +91,10 @@
     const bought = new Map(), T = q => low(q.title); for (const q of quotes || list) { const e = log.jobs[job(q)]; if (q.bucket === 'won' || e && e.res === 'won') ids(q).forEach(i => bought.has(i) ? bought.get(i).push(q) : bought.set(i, [q])); }
     const people = Object.keys(log.jobs).filter(k => log.jobs[k].sent && log.jobs[k].last === today);
     const held = new Set(); for (const q of quotes || list) if (q.hold) ids(q).forEach(i => held.add(i));
+    const beside = [], aside = (q, I) => { if (!I.some(i => seen.has(i))) g.marked.push(Object.assign({}, q, { res: 'stop' })); I.forEach(i => seen.add(i)); };
     for (const q0 of list) {
       const I = ids(q0), k = job(q0), e = log.jobs[k], q = Object.assign({}, q0, { k, n: 0, res: e ? e.res : '', back: !!(e && e.back), sent0: e ? e.sent : 0 });
-      if (I.some(i => log.stop[i])) { g.stop.push(q); if (!I.some(i => seen.has(i))) g.marked.push(Object.assign({}, q, { res: 'stop' })); I.forEach(i => seen.add(i)); continue; }
+      if (I.some(i => log.stop[i])) { g.stop.push(q); /* The one who asked is named, not a colleague on the same office number. */ if (own(q0).some(i => log.stop[i])) aside(q, I); else beside.push([q, I]); continue; }
       if (I.some(i => held.has(i))) { g.held.push(q); continue; }
       if (office.size) I.splice(0, I.length, ...own(q0));
       if (q.sold) { g.sold.push(q); continue; }
@@ -127,6 +129,7 @@
       if (q.same || q.age !== null && q.age > OLD && !q.back) { g.old.push(q); continue; }
       I.forEach(i => used.set(i, q)); g.due.push(q);
     }
+    beside.forEach(x => aside(...x));
     g.sentToday = people.length;
     g.today = g.due.slice(0, Math.max(0, DAILY - g.sentToday));
     return g;
@@ -250,6 +253,6 @@
     }
     return o;
   }
-  const api = { fill, gaps, settings, job, ids, own, name, hello, stopped, plan, mark, undo, unsend, remember, putBack, results, message, subject, phone, email, safe, empty, MAX, GAP, DAILY };
+  const api = { fill, gaps, settings, job, ids, own, common, name, hello, stopped, plan, mark, undo, unsend, remember, putBack, results, message, subject, phone, email, safe, empty, MAX, GAP, DAILY };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.WonBackPlan = api;
 })(typeof self !== 'undefined' ? self : this);

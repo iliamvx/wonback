@@ -256,7 +256,9 @@
     }
     const lastCol = map.client > -1 && /first ?name$/i.test(head[map.client] || '') ? head.findIndex(x => /last ?name|surname/i.test(x)) : -1;
     const firmCol = lastCol > -1 ? head.findIndex(x => /company|business/i.test(x)) : -1;
-    const at = (r, f) => { const v = map[f] > -1 ? norm(r[map[f]]) : ''; return f === 'client' && lastCol > -1 ? norm(v + ' ' + norm(r[lastCol])) || (firmCol > -1 ? norm(r[firmCol]) : '') : v; };
+    /* "Mobile" is empty and "Phone" is not: that is still the customer's number. */
+    const tels = map.phone < 0 ? [] : head.map((x, i) => x && i !== map.phone && !Object.values(map).includes(i) && /phone|mobile|\bmob\b|\bcell\b|^tel/i.test(x) && THEIRS(x) ? i : -1).filter(i => i > -1), isTel = v => /(\d[^\d@]{0,3}){8,}/.test(v);
+    const at = (r, f) => { let v = map[f] > -1 ? norm(r[map[f]]) : ''; if (f === 'phone' && tels.length && !isTel(v)) v = norm(r[tels.find(i => isTel(norm(r[i])))]) || v; return f === 'client' && lastCol > -1 ? norm(v + ' ' + norm(r[lastCol])) || (firmCol > -1 ? norm(r[firmCol]) : '') : v; };
     const col = f => body.map(r => at(r, f)).filter(Boolean);
     /* QuickBooks can export every transaction type. Only the estimates are quotes. */
     const typeCol = head.findIndex(x => /^(transaction |txn )?type$/i.test(x)), isQ = v => /^(estimate|quote|quotation|proposal|bid)s?$/i.test(norm(v)), byType = typeCol > -1 && body.some(r => isQ(r[typeCol])) && body.some(r => /invoice|payment|receipt|credit|bill|expense|cheque|check|deposit|journal/i.test(r[typeCol] || ''));
