@@ -143,6 +143,47 @@ footer{min-height:460px;display:flex;align-items:center}footer .in{width:100%}fo
 @media(max-width:700px){#t td.long{grid-column:1/-1;text-align:left;margin-top:4px}}
 
 .big.long{font-size:clamp(34px,6.4vw,88px)}@media(max-width:900px){.big.long{font-size:clamp(34px,13vw,84px)}}
+/* Bring in your quotes. */
+.link{border:0;background:none;padding:8px 0;min-height:44px;color:var(--link);text-decoration:underline;text-underline-offset:3px;font-weight:600;border-radius:2px}
+#helpme a{display:inline-block;padding:12px 0;font-weight:600}.loaded #helpme{display:none}
+#bring{background:#0a1a26;border-block:1px solid var(--line)}.loaded:not(.bringing) #bring{display:none}
+.bringhead{display:flex;justify-content:space-between;align-items:center;gap:16px}
+.ways{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:22px 0 26px}.ways button{flex-direction:column;align-items:flex-start;text-align:left;border:1px solid var(--line);background:var(--panel);padding:16px 18px;gap:2px}
+.ways b{font-size:19px}.ways span{font-weight:400;color:var(--soft);font-size:15px}.ways [aria-pressed=true]{border:2px solid var(--pad);padding:15px 17px}.ways [aria-pressed=true] b{color:var(--pad)}
+.way{max-width:760px}.way label,.from label{font-weight:600}.from{max-width:420px;display:grid;gap:6px}
+.steps{list-style:none;counter-reset:s;margin:20px 0 22px;padding:0;display:grid;gap:12px}.steps li{counter-increment:s;display:grid;grid-template-columns:32px minmax(0,1fr);gap:12px;align-items:start;font-size:17px;padding-top:2px}.steps li::before{content:counter(s);width:30px;height:30px;border-radius:50%;background:var(--pad);color:var(--ink);font-weight:700;display:grid;place-items:center;margin-top:-2px}
+#soft:has(option[value=""]:checked)~*,.steps:has(li:only-child) li::before{display:none}.steps:has(li:only-child) li{grid-template-columns:1fr;color:var(--soft)}
+.fine{font-size:15px;color:var(--soft);margin-top:12px;max-width:44em}.fine.wide{margin-top:26px;padding-top:16px;border-top:1px solid var(--line)}
+#ptext{display:block;width:100%;font:15px/1.5 ui-monospace,Menlo,Consolas,monospace;padding:12px;margin:6px 0 14px;background:var(--panel);color:var(--text);border:1px solid var(--ctl);border-radius:4px;white-space:pre;overflow:auto}
+.person{border:1px solid var(--line);border-radius:4px;background:var(--panel);padding:10px 16px 12px;margin:14px 0 0;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px 14px;align-items:end}.person legend{font-weight:700;padding:0 6px}.person label{display:grid;gap:4px;font-size:15px;grid-column:span 2}.person label:nth-of-type(1){grid-column:span 4}.person input{background:var(--night);color:var(--text);border:1px solid var(--ctl);border-radius:4px;padding:6px 10px;width:100%}.person .link{justify-self:start}
+#w-type .row{margin-top:14px}
+/* One customer at a time: the open one is a quote sheet, the rest wait as rows. */
+#score:empty{display:none}#plansub:empty{display:none}#signed{margin-top:8px;display:flex;flex-wrap:wrap;gap:0 14px;align-items:center;color:var(--soft)}#signed b{color:var(--text);margin-left:5px}
+#prog{display:flex;align-items:center;gap:14px;margin-top:14px;font-weight:600}.pips{display:flex;gap:6px}.pips i{width:30px;height:8px;border-radius:2px;background:var(--line)}.pips .on{background:var(--pad)}
+#today{gap:10px;margin-top:18px}#today .open{margin:14px 0 12px}#today .open:first-child{margin-top:10px}
+.card .pickme{all:unset;cursor:pointer;font:inherit;display:inline-block;overflow-wrap:anywhere;padding:10px 0;margin:-10px 0}.card .pickme:focus-visible{outline:3px solid var(--link);outline-offset:4px}.open .pickme{cursor:default}.open .pickme:focus-visible{outline-color:var(--ink)}
+#today .card .amt{font-size:clamp(44px,4.6vw,64px)}
+.card .link{color:var(--ink)}.card .link:disabled{border:0;opacity:.6}
+.which{font-weight:600;font-size:15px;color:var(--inksoft);margin-bottom:8px}.to{margin-top:10px;font-weight:600;color:var(--ink)!important;font-size:17px!important}
+.card .bubble{position:relative;display:block;width:100%;max-width:36em;margin:0;background:#fffef8;color:var(--ink);border:0;border-radius:18px 18px 18px 4px;padding:16px 20px;font:400 18px/1.5 Barlow,system-ui,sans-serif;box-shadow:0 2px 0 #14202a1f}textarea.bubble{resize:vertical;outline:2px solid var(--ink)}
+.edit{margin:2px 0 14px;gap:16px}.row.edit{margin-top:12px}.go{margin-top:4px}.go .main{min-height:54px;font-size:18px;padding:10px 26px}.go .quiet{min-height:54px}
+.ask p{font-weight:600}.done{margin-top:10px;align-items:center;gap:8px 20px}.asked .done{margin-top:12px}.done .main{min-height:50px}
+.card:not(.open){background:var(--panel);color:var(--text);display:block;box-shadow:none;border-left:6px solid var(--p);cursor:pointer}.card:not(.open)::before,.card:not(.open) .body,.card:not(.open) .extra{display:none}
+.card:not(.open) .who{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 16px;padding:14px 18px;align-items:center}.card:not(.open) h3{font-size:18px}#today .card:not(.open) .amt{grid-row:1/3;grid-column:2;font-size:30px;margin:0;color:var(--pad);white-space:nowrap}.card:not(.open) small{color:var(--soft)}
+#today .card:not(.open):hover{background:#152a3a}
+#talk .fine{margin:0 0 10px}#keepd{margin-top:30px;border-top:1px solid var(--line)}#keepd summary{color:var(--soft)}#keep{margin-top:4px}
+@media(min-width:1100px){#today .card:first-child .amt{font-size:clamp(44px,4.6vw,64px)}#today .card:first-child:not(.open) .amt{font-size:30px}#today .card:first-child blockquote{font-size:19px}.card .bubble{font-size:19px}}
+@media(max-width:859px){#toast{top:max(10px,env(safe-area-inset-top));bottom:auto}
+.go .main{flex:1 1 100%}.go .quiet{flex:1 1 0}.done{justify-content:space-between}.asked .done .main{flex:1 1 55%}.asked .done .quiet{flex:1 1 30%}.row .stop{margin:0;flex-basis:auto}.asked .row .stop{flex-basis:100%}
+.card>.who{padding-top:24px}.card .bubble{font-size:17px;padding:14px 16px}.ways{gap:8px;margin:16px 0 20px}.ways button{padding:12px 6px;align-items:center}.ways [aria-pressed=true]{padding:11px 5px}.ways span{display:none}.ways b{font-size:16px}
+.person{grid-template-columns:repeat(2,minmax(0,1fr))}.person label,.person label:nth-of-type(1){grid-column:span 1}.person label:nth-of-type(1),.person label:nth-of-type(4){grid-column:1/-1}#bring .row .main{flex:1 1 100%}#bring .row .quiet{flex:1 1 auto}}
+@media(max-width:859px){.pips i{width:20px}#prog{gap:10px}#plan{padding-top:32px}#planh~#plansub{font-size:16px}}
+#keepbox{grid-column:1/-1;margin-top:18px;padding-top:12px;border-top:2px dashed #14202a55}#keepbox label{display:flex;gap:12px;align-items:center;font-weight:600;min-height:44px;cursor:pointer}#keepbox input{width:24px;height:24px;min-height:0;accent-color:var(--ink);flex:none}#keepbox small{font-size:15px;color:var(--inksoft)}
+.to a{color:var(--ink);display:inline-block;padding:10px 0;margin:-10px 0}.edit{flex-wrap:wrap}
+@media(max-width:859px){.loaded #plan .pic{display:none}.loaded #plan{padding-top:28px!important}}
+@media(min-width:860px){.checking #toast{bottom:84px}}#keepbox{color-scheme:light}#tomsg{display:none;background:var(--ink);border-color:var(--ink);color:#fff;margin-top:16px;min-height:50px}
+@media(max-width:859px){.loaded #tomsg:not([hidden]){display:flex}.loaded .safe,.loaded #priv{display:none}.loaded .top{padding-bottom:28px}.loaded .helps{margin:0}#msg{margin-top:0}.loaded #pick{min-height:44px;font-size:16px;padding:8px 14px}.acts .quiet{padding:8px 14px}}
+.peek{border:2px solid var(--ink);border-radius:4px;padding:14px 16px;margin:0 0 14px;max-width:36em}.peek p+p{margin-top:10px}.peek .main{min-height:50px}
 </style>
 </head>
 <body>
@@ -152,7 +193,8 @@ footer{min-height:460px;display:flex;align-items:center}footer .in{width:100%}fo
 <p class="brand">WonBack</p>
 <h1>How much money is sitting in your open quotes?</h1>
 <p class="lead">Choose the quote or estimate export from Jobber, QuickBooks, Housecall Pro or your own spreadsheet. You get the total, up to five people to message today with the words written for you, and a count of jobs won after a message.</p>
-<div class="acts"><input type="file" id="file" accept=".csv,.tsv,.txt,.xlsx,.xls,.numbers"><label class="btn main" for="file" id="pick">Choose your file</label><button id="sample" hidden>Back to the sample</button></div>
+<div class="acts"><input type="file" id="file" accept=".csv,.tsv,.txt,.xlsx,.xls,.numbers"><label class="btn main" for="file" id="pick">Choose your file</label><button id="bringbtn" class="quiet">Paste or type a list</button><button id="sample" hidden>Back to the sample</button></div>
+<p id="helpme"><a href="#bring" id="helplink">Show me how to get my file</a></p>
 <p id="priv" role="status">Your file stays in this browser. No signup.</p>
 <p class="safe">Your file is read here and is not uploaded. Free early test by Ilia Movahedi, a student in Brisbane, Australia. If a number looks wrong, reply to the message that brought you here. Please do not send customer details.</p>
 </div>
@@ -160,19 +202,35 @@ footer{min-height:460px;display:flex;align-items:center}footer .in{width:100%}fo
 <div class="holes" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
 <p class="tag" id="src" tabindex="-1">Sample data, made up</p>
 <p class="num big" id="sum">&nbsp;</p>
-<p id="sumtxt">&nbsp;</p><p id="yours" hidden></p>
+<p id="sumtxt">&nbsp;</p><p id="yours" hidden></p><a class="btn main" id="tomsg" href="#plan" hidden>See who to message</a>
 <div class="ages" id="ages"></div>
+<div id="keepbox" hidden><label><input type="checkbox" id="keeplist"><span>Keep this list on this device</span></label><small id="keepnote"></small></div>
 </div></div>
-<div class="helps"><details class="help"><summary>How do I get my file?</summary>
-<p>This is easiest on a computer.</p>
-<p><b>Jobber:</b> Insights, then Reports, then Quotes Report. Press Export and Jobber emails you a CSV. (<a href="https://help.getjobber.com/hc/en-us/articles/18551924609815" target="_blank" rel="noopener">Jobber help</a>)</p>
-<p><b>QuickBooks Online:</b> All apps, then Sales &amp; Get Paid, then Sales transactions. Set Type to Estimates, pick the dates, then Export to Excel. (<a href="https://quickbooks.intuit.com/learn-support/en-us/exporting-reports/export-reports-lists-and-more/00/187949" target="_blank" rel="noopener">QuickBooks help</a>)</p>
-<p><b>Housecall Pro:</b> open your Estimate List and look for Export under Actions. The file comes by email. (<a href="https://help.housecallpro.com/en/articles/8241575-job-estimate-list-reporting" target="_blank" rel="noopener">Housecall Pro help</a>)</p>
-<p><b>Your own spreadsheet:</b> it needs an amount and a customer. A status and a date make it more useful.</p>
-<p>These steps come from each company's help pages. Menus can change.</p></details>
-<details class="help"><summary>Check that nothing is uploaded</summary><p>Open this page, turn off your wifi and mobile data, then choose a CSV file. It still works.</p></details>
+<div class="helps"><details class="help"><summary>Check that nothing is uploaded</summary><p>Open this page, turn off your wifi and mobile data, then choose a CSV file. It still works.</p></details>
 </div>
 </div></header>
+
+<section class="band" id="bring" aria-labelledby="bringh"><div class="in">
+<div class="bringhead"><h2 id="bringh" tabindex="-1">Bring in your quotes</h2><button class="quiet" id="bringx" hidden>Close</button></div>
+<div class="ways" role="group" aria-label="How to bring in your quotes"><button data-way="file" aria-pressed="true"><b>From a file</b><span>Exported from your software</span></button><button data-way="paste" aria-pressed="false"><b>Paste</b><span>Copied from a spreadsheet</span></button><button data-way="type" aria-pressed="false"><b>Type</b><span>From paper or memory</span></button></div>
+<div class="way" id="w-file">
+<div class="from"><label for="soft">Where are your quotes now?</label><select id="soft"></select></div>
+<ol class="steps" id="softsteps"></ol>
+<p class="row"><label class="btn main" for="file">Choose your file</label><button class="quiet" id="starter" hidden>Get the starter sheet</button></p>
+<p class="fine" id="softnote"></p></div>
+<div class="way" id="w-paste" hidden>
+<ol class="steps"><li>Open your sheet in Excel, Google Sheets or Numbers.</li><li>Select the rows you want, with the headings if you have them, and copy.</li><li>Tap the box below and paste.</li></ol>
+<label for="ptext">Your copied rows</label><textarea id="ptext" rows="7" spellcheck="false" autocapitalize="off" placeholder="Customer    Phone    Job    Amount    Date sent    Status"></textarea>
+<p class="row"><button class="main" id="pgo">Read these rows</button></p><p class="fine">Each row needs a customer and an amount. A phone number lets you text them. A date and a status make the list better.</p></div>
+<div class="way" id="w-type" hidden>
+<p class="fine">Only people who are still waiting for you. Name and amount are enough to start.</p>
+<div id="people"></div>
+<p class="row"><button class="quiet" id="padd">Add another customer</button></p>
+<p class="row"><button class="main" id="tadd" hidden>Add to my list</button><button class="main" id="tgo">Use this list</button><button class="quiet" id="tsave">Save it as a file</button></p>
+<p class="fine">To have it here tomorrow, tick "Keep this list on this device" after you use it, or save it as a file.</p></div>
+<p id="bringerr" class="hint" role="alert" hidden></p>
+<p class="fine wide">Your list is read on this device and is not uploaded. A direct link to Jobber, QuickBooks and the others is not built yet. If you want one, reply to the message that brought you here and say which.</p>
+</div></section>
 
 <div id="msg" role="status" hidden></div>
 <p id="say" class="vh" role="status"></p>
@@ -184,16 +242,18 @@ footer{min-height:460px;display:flex;align-items:center}footer .in{width:100%}fo
 <div id="proof"></div>
 <p id="sure" class="row" style="margin:14px 0" hidden><button class="main" data-a="sure" id="sureyes"></button><button class="quiet" data-a="fix">No, let me fix it</button><span id="surehint" hidden>Scroll down to see won and lost</span></p>
 <div class="score" id="score" aria-live="polite"></div>
+<p id="signed" hidden>Signed as <b id="signedas"></b><button class="link" data-a="bizedit">Change</button></p>
 <div class="biz"><label for="biz">Your business name, for the messages</label><input id="biz" maxlength="60" autocomplete="organization"></div>
 <p class="hint" id="bizhint">Add your business name first, so people know who is writing.</p>
-<p id="pcnote" hidden>On a computer? Press Copy and paste it into your texting app. To text from your phone, open this page there and load the file there. Pick one device and stay on it.</p>
+<p id="pcnote" hidden>Copy the message, then paste it into your texting app. To text straight from your phone, open this page there and load your list there. Stay on one device.</p>
 <p class="hint" id="nosave" hidden>This browser blocked saving. Your progress and do-not-contact marks will be gone when you close the page. Use "Copy a backup" below before you leave.</p>
+<div id="prog" hidden></div>
 <div id="today"></div>
 <button class="quiet" id="allcards" hidden>Show all of today's customers</button>
 <div id="talk"></div>
 <div id="marked"></div>
-<div id="keep"></div>
-<div id="backbox" hidden><label for="backtext" id="backlab"></label><textarea id="backtext" rows="4" spellcheck="false"></textarea><div class="row"><button class="main" id="backgo" data-a="backgo">Restore it</button><button class="quiet" data-a="backx">Close</button></div></div>
+<details id="keepd"><summary>Saved progress and backup</summary><div id="keep"></div>
+<div id="backbox" hidden><label for="backtext" id="backlab"></label><textarea id="backtext" rows="4" spellcheck="false"></textarea><div class="row"><button class="main" id="backgo" data-a="backgo">Restore it</button><button class="quiet" data-a="backx">Close</button></div></div></details>
 </div></section>
 <section class="band" id="factband"><div class="pic p-gauges" aria-hidden="true"></div><div class="in facts">
 <div><p class="num" id="wr"></p><p id="wrt"></p></div>
@@ -202,7 +262,7 @@ footer{min-height:460px;display:flex;align-items:center}footer .in{width:100%}fo
 </div></section>
 
 <section class="band" id="listband"><div class="pic p-board" aria-hidden="true"></div><div class="in">
-<p class="demo">Sample data, made up</p><div class="listhead"><div><h2>Every open quote</h2><p>The paler the paper, the older the quote. Bigger quotes from the last 3 to 30 days come first. That is our simple rule, not a prediction. We stop after three messages to a person, sent days apart. The count starts again only if they say later or you send them a new quote.</p></div><button id="copyall">Copy this list</button></div>
+<p class="demo">Sample data, made up</p><div class="listhead"><div><h2>Every open quote</h2><p>The paler the paper, the older the quote. Bigger quotes from the last 3 to 30 days come first. That is our simple rule, not a prediction. We stop after three messages to a person, sent days apart. The count starts again only if they say later or you send them a new quote.</p></div><div class="row"><button id="addone" hidden>Add a quote</button><button id="copyall">Copy this list</button></div></div>
 <table id="t" role="table"><thead role="rowgroup"><tr role="row"><th role="columnheader" scope="col">Customer</th><th role="columnheader" scope="col">Amount</th><th role="columnheader" scope="col">Age</th><th role="columnheader" scope="col">Message</th></tr></thead><tbody role="rowgroup"></tbody></table>
 <button id="more" hidden>Show more</button>
 <p id="none" hidden>No open quotes found. If that looks wrong, check the statuses below.</p>
@@ -230,11 +290,12 @@ const SAMPLE=[['Quote #','Client name','Title','Status','Sent date','Total','Cli
 ['1033','Oak Street Bakery','Walk-in cooler repair','Awaiting response',ago(41),'$3,150.00'],['1031','Tom Reyes','Duct sealing','Converted',ago(47),'$1,850.00'],
 ['1029','Helen Okafor','AC replacement, 3 ton','Awaiting response',ago(63),'$9,700.00'],['1025','Lakeview Apartments','Annual maintenance, 12 units','Declined',ago(80),'$5,400.00'],
 ['1022','Sam Porter','Thermostat and zoning','Awaiting response',ago(118),'$2,250.00'],['1019','Grace Lin','Heat pump water heater','Converted',ago(130),'$4,100.00'],['1044','Nora Hale','AC tune-up and coil clean','Awaiting response',ago(1),'$480.00']];
-const KEY='wonback-progress-v3';let saved=true,mem={log:P.empty(),biz:'',st:{},ok:[],maps:{}},demo=P.empty(),steps=[],ask='',pins=new Set(),asked=new Set();
+const KEY='wonback-progress-v3';let saved=true,mem={log:P.empty(),biz:'',st:{},ok:[],maps:{},tpl:{}},demo=P.empty(),steps=[],ask='',pins=new Set(),asked=new Set();
 /* What the owner said each status means, so it is asked once. */
 const choices=x=>{const o={};if(x&&typeof x==='object')for(const k of Object.keys(x).slice(0,200))if(k!=='__proto__'&&['open','won','lost','skip','unknown'].includes(x[k]))o[k.slice(0,80)]=x[k];return o};
 /* Read again before every change, so two open tabs never erase each other. */
-const clean=x=>({log:P.safe(x.log),biz:String(x.biz||'').slice(0,60),st:choices(x.st),ok:Array.isArray(x.ok)?x.ok.filter(v=>/^[a-z0-9]{1,14}$/.test(v)).slice(-20):[],maps:x.maps&&typeof x.maps==='object'&&!Array.isArray(x.maps)?x.maps:{}});
+const tpls=x=>{const o={};if(x&&typeof x==='object')for(const k of['0','1','2'])if(typeof x[k]==='string'&&x[k].trim())o[k]=x[k].slice(0,700);return o};
+const clean=x=>({log:P.safe(x.log),biz:String(x.biz||'').slice(0,60),st:choices(x.st),ok:Array.isArray(x.ok)?x.ok.filter(v=>/^[a-z0-9]{1,14}$/.test(v)).slice(-20):[],maps:x.maps&&typeof x.maps==='object'&&!Array.isArray(x.maps)?x.maps:{},tpl:tpls(x.tpl)});
 const pull=()=>{try{const x=JSON.parse(localStorage.getItem(KEY)||'null');if(x)mem=clean(x)}catch(e){if(!(e instanceof SyntaxError))saved=false}};
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(mem));saved=true}catch{saved=false}};
 try{localStorage.setItem(KEY+'-test','1');localStorage.removeItem(KEY+'-test')}catch{saved=false}
@@ -252,13 +313,20 @@ const RESULTS=['bookbox','plan','factband','listband','checkband'],show=(v,ids=R
 const say=t=>{$('say').textContent='';setTimeout(()=>$('say').textContent=t,30)};
 const biz=()=>$('biz').value.trim();
 
+/* Off until he ticks it. Then the rows, with names and phones, stay in this browser until he unticks it. */
+const LIST='wonback-list-v1';let kept=false,made=false,swap=null;const hand=()=>/^Your (typed|pasted)/.test(S.name)||!!S.added;
+const keep=on=>{try{if(on){const t=JSON.stringify({rows:S.rows,name:S.name,map:S.map,ds:S.ds,sure:!!S.sure,added:!!S.added});if(t.length>3e6)throw Error('big');localStorage.setItem(LIST,t);kept=true}else{localStorage.removeItem(LIST);kept=false}return true}catch{try{localStorage.removeItem(LIST)}catch{}kept=false;return false}};
+const keepsay=t=>{$('keepbox').hidden=!S.name||!saved;$('keeplist').checked=kept;$('keepnote').textContent=t||(kept?'Names and phone numbers are saved in this browser. Untick to delete them.':made?S.added?'Not saved. The quotes you added will be gone when you close the page.':'Not saved. If you close the page you will have to '+(/typed/.test(S.name)?'type':'paste')+' it again.':'Off. You choose the file again each time.')};
+$('keeplist').addEventListener('change',e=>{const on=e.target.checked,ok=keep(on);if(swap)swap.kept=on&&ok;made=!kept&&hand();keepsay(ok?'':'This list is too big to keep here, or this browser blocked it.');say(ok?(on?'List kept on this device':'List deleted from this device'):'Not kept');plan()});
+addEventListener('beforeunload',e=>{if(made&&!kept&&S.name||[...document.querySelectorAll('#people input')].some(i=>i.value.trim())||$('ptext').value.trim())e.preventDefault()});
 function draw(){
   R=C.analyse(S.rows,{map:S.map,buckets:S.buckets,dateStyle:S.ds,local:LOCAL,today});
   const k=R.skipped,o=R.open,m=[],big=Infinity,mid=o.n?o.sum/o.n:1,w=new Map(),note=(v,t)=>{w.set(t,v);m.push(t)};
   document.body.classList.toggle('loaded',!!S.name);$('pick').textContent=S.name?'Load another file':'Choose your file';
-  $('src').textContent=S.name?S.name:'Sample data, made up';$('sample').hidden=!S.name;$('back').hidden=true;
+  $('src').textContent=S.name?made||/^Your (typed|pasted)/.test(S.name)?S.name.replace(/\.csv$/,''):S.name:'Sample data, made up';$('tomsg').hidden=!S.name||!R.quotes.length;$('sample').hidden=!S.name;$('back').hidden=true;
   $('sum').textContent=fmt(o.sum);$('sum').classList.toggle('long',$('sum').textContent.length>8);
-  $('sumtxt').textContent=o.n?'in '+pl(o.n,R.word)+' still open in '+(S.name?'your file':'this sample')+(R.openHigh?`. Up to ${fmt(o.sum+R.openHigh)} if customers pick the larger options.`:'')+(R.agreed.n?`. Includes ${fmt(R.agreed.sum)} that another column or note says is sold or lost.`:''):'No open quotes found';
+  $('sumtxt').textContent=o.n?'in '+pl(o.n,R.word)+' still open in '+(S.name?made?'your list':'your file':'this sample')+(R.openHigh?`. Up to ${fmt(o.sum+R.openHigh)} if customers pick the larger options.`:'')+(R.agreed.n?`. Includes ${fmt(R.agreed.sum)} that another column or note says is sold or lost.`:''):'No open quotes found';
+  keepsay();
   const top=Math.max(1,...R.ages.map(a=>a.sum));
   $('ages').innerHTML=R.ages.filter(a=>a.n||a.label!=='No usable date').map(a=>`<div><span>${a.label}</span><b style="width:${a.sum/top*100}%"></b><span>${esc(fmt(a.sum))}</span></div>`).join('');
   if(R.map.total<0)note(big,'We could not find the amount column. Pick it under "Columns" below.');
@@ -317,9 +385,15 @@ function warn(m){$('msg').hidden=!m.length;$('msg').innerHTML=m.length?`<p>${esc
 const small=q=>esc([q.title,q.num&&'#'+q.num.replace(/^#/,''),age(q.age)].filter(Boolean).join(' · '));
 const act=(a,q,l,c)=>`<button class="${c||'quiet'}" data-a="${a}" data-k="${q.k}" data-t="${q.total}" aria-label="${esc(l+': '+(q.client||'no name'))}">${l}</button>`;
 /* On a phone the three everyday answers stay out and the rest fold away. */
-const more=h=>SM()?`<details class="more"><summary>More</summary><div class="row">${h}</div></details>`:h;
+const more=h=>h?`<details class="more"><summary>More</summary><div class="row">${h}</div></details>`:'';
 const same=(a,b)=>P.ids(a).some(i=>P.ids(b).includes(i));
-const words=q=>P.message(q,biz(),R.word);
+const words=q=>{const e=edits.get(q.k);return e&&e.t.trim()?(e.b?e.t.replace(e.b,()=>biz()||e.b):e.t):ours(q)};
+const stage=q=>String(Math.min(2,q.own??q.n)),TPL=()=>S.name?mem.tpl:{},ours=q=>TPL()[stage(q)]?P.fill(TPL()[stage(q)],q,biz()):P.message(q,biz(),R.word);
+/* The words he changed for one person. They hold a name, so they are never saved. */
+const edits=new Map(),did=new Map();let peek=null,cur='',editing='',bizopen=false;
+const ios=/iPad|iPhone|Mac/.test(navigator.userAgent);
+/* One button leads, and it changes as he goes: get the words out, then say it was sent. */
+const links=q=>{const m=encodeURIComponent(words(q)),t=dial(q.phone),e=P.email(q.email),sub=encodeURIComponent('Your '+R.word+P.subject(q));return{t,e,sms:t?'sms:'+t+(ios?'&':'?')+'body='+m:'',mail:e?'mailto:'+encodeURIComponent(e)+'?subject='+sub+'&body='+m:''}};
 /* One look at how a new kind of file was read, before anyone is suggested. The same columns are not asked about twice. */
 const shape=()=>{let h=5381;for(const c of JSON.stringify([R.head,R.map]))h=(h*33^c.codePointAt(0))>>>0;return h.toString(36)};
 const headKey=h=>{let a=5381;for(const c of JSON.stringify(h))a=(a*33^c.codePointAt(0))>>>0;return a.toString(36)};
@@ -337,27 +411,41 @@ function plan(){
   G.cards=cards;document.body.classList.toggle('checking',unsure);
   const once=[...new Map(G.marked.map(q=>[q.k,G.marked.find(x=>x.k===q.k&&x.total===L.jobs[q.k]?.total)||q])).values()],part=(l,w)=>l.length?`${l.length} of these ${w} here (${fmt(l.reduce((a,q)=>a+q.total,0))})`:'',mine=[part(once.filter(q=>q.res==='won'),'won'),part(once.filter(q=>q.res==='lost'),'lost')].filter(Boolean);
   $('yours').hidden=!mine.length;$('yours').textContent=mine.length?'You marked '+mine.join(' and ')+(blind?'. Still counted in the total above.':'. Your file still says open.'):'';
-  const CUR=R.currencies.length===1?R.currencies[0]:'',r=P.results(R.quotes,L,blind,CUR),ios=/iPad|iPhone|Mac/.test(navigator.userAgent),named=!!biz();
+  const CUR=R.currencies.length===1?R.currencies[0]:'',r=P.results(R.quotes,L,blind,CUR),named=!!biz();
   $('plan').hidden=!R.quotes.length;$('planh').textContent=cards.length?'Message these today':G.due.length?'That is enough for today':'Nobody to message today';
   const soon=[...G.wait.filter(q=>!q.no),...G.later];
-  $('plansub').textContent=cards.length?`${pl(ready,'customer')} ready for a message. We show up to five a day so you can answer the replies. You send each one yourself, from your own number.`:G.due.length?`You sent ${G.sentToday} today. ${pl(G.due.length,'customer')} can wait until tomorrow.`:soon.length?`Next one in ${pl(Math.min(...soon.map(q=>q.due)),'day')}.`:'No open quote needs a message right now.';
+  $('plansub').textContent=cards.length?`${pl(ready,'customer')} ready for a message. One at a time, up to five a day. You press send, from your own number.`:G.due.length?`You sent ${G.sentToday} today. ${pl(G.due.length,'customer')} can wait until tomorrow.`:soon.length?`Next one in ${pl(Math.min(...soon.map(q=>q.due)),'day')}.`:'No open quote needs a message right now.';
   if(unsure){$('planh').textContent='Check this first';$('plansub').textContent='Your file does not say which quotes were won or lost. Some of these people may have already bought or said no. If your file has a column for that, pick it under "Columns" below.';if(R.map.status>-1){$('plansub').textContent='Compare these with your own list. We suggest who to message only after you say they are right.'}}
   $('proof').innerHTML=unsure?proof():'';$('sureyes').textContent=R.map.status<0?'All of these are still open':'Yes, this is right';
-  $('sure').hidden=!unsure;$('biz').parentNode.hidden=unsure;$('done2').hidden=!unsure;
-  $('score').innerHTML=r.people?`<span><b>${pl(r.sent,'message')}</b> you marked as sent</span><span><b>${r.replied} of ${r.people}</b> answered or won</span><span><b>${esc(fmt(r.sum))}</b> won after a message${r.apart?'. '+pl(r.apart,'win')+' in another currency not added':''}</span>`:'';
+  $('sure').hidden=!unsure;const typingbiz=document.activeElement===$('biz');if(!typingbiz&&named)bizopen=false;$('biz').parentNode.hidden=unsure||named&&!bizopen&&!typingbiz||!cards.length&&!G.talk.length&&named;$('signed').hidden=unsure||!named||!$('biz').parentNode.hidden||!cards.length;$('signedas').textContent=biz();$('done2').hidden=!unsure;
+  $('score').innerHTML=r.replied||r.sum?`<span><b>${r.replied} of ${r.people}</b> answered or won</span><span><b>${esc(fmt(r.sum))}</b> won after a message${r.apart?'. '+pl(r.apart,'win')+' in another currency not added':''}</span>`:'';
   $('bizhint').hidden=named||!cards.length;$('nosave').hidden=!S.name||saved||unsure;if(BOXED)$('pcnote').textContent='This page cannot send texts. 1. Copy the number and paste it into a new text. 2. Come back, copy the message, paste it there and press send. Already have them in your contacts? Skip step 1.';$('pcnote').hidden=!(PC||BOXED)||!cards.length;
   /* The copy box may sit inside a card that is about to be redrawn. */
   $('listband').querySelector('.in').append($('manual'));$('manual').hidden=true;
-  $('today').innerHTML=cards.map(q=>{const m=words(q),b=encodeURIComponent(m),t=dial(q.phone),e=P.email(q.email),sub=encodeURIComponent('Your '+R.word+P.subject(q)),off=named?'':' disabled',live=named&&!!S.name;
-    const send=BOXED?[t&&['num',t],e&&['num',e]].filter(Boolean).slice(0,1).map(([,v])=>`<button class="quiet" data-a="num" data-k="${q.k}" data-v="${esc(v)}"${live?'':' disabled'} aria-label="${esc((t?'Copy the number of ':'Copy the email of ')+(q.client||'this customer'))}">1. Copy ${t?'number':'email'}</button>`):[t&&['sms:'+t+(ios?'&':'?')+'body='+b,'Text'],e&&['mailto:'+encodeURIComponent(e)+'?subject='+sub+'&body='+b,'Email']].filter(Boolean).map(([h,l],i)=>live?`<a class="btn ${i||PC?'quiet':'main'}" href="${h}" aria-label="${esc(l+' '+(q.client||'this customer'))}">${l}</a>`:`<button disabled>${l}</button>`);
-    const as=asked.has(q.k),cp=`<button class="${send.length&&!PC&&!BOXED?'quiet':'main'}" data-a="copy" data-k="${q.k}"${off} aria-label="${esc('Copy the message for '+(q.client||'this customer'))}">${BOXED?(send.length?'2. ':'')+'Copy message':'Copy'}</button>`;return `<div class="card c${fade(q.age)}${as?' asked':''}"><div><h3 tabindex="-1">${esc(q.client||'No name')}</h3><span class="amt">${esc(fmt(q.total))}${q.high?'+':''}</span><small>${small(q)}</small>${q.age>180?'<small>Older than 6 months. Check they still expect to hear from you.</small>':''}${q.others?`<small>${pl(q.others,'more open quote')} for this customer. One message a day is enough.</small>`:''}<small>${q.back&&!q.n?'They said later':['First message','Second message','Last message'][q.n]}</small></div><div>${q.note?`<p class="mine"><b>From your file, only you see this:</b> ${esc(q.note)}</p>`:''}<blockquote>${esc(m)}</blockquote><div class="row">${PC&&!BOXED?cp+send.join(''):send.join('')+cp}<button class="quiet" data-a="sent" data-k="${q.k}" data-t="${q.total}"${off} aria-label="${esc('I sent it: '+(q.client||'no name'))}">I sent it</button>${act('stop',q,'Do not contact','quiet stop')}</div>${named?'':'<p class="need"><a href="#biz">Add your business name</a> to use these buttons.</p>'}${named&&!S.name&&send.length?'<p class="need">Sample only. Load your file to text real customers.</p>':''}<p class="ask"${as?'':' hidden'}>${BOXED?t||e?`Not sent yet. Paste the message into your ${t?'text':'email'} to ${esc(q.phone&&t?q.phone:e)} and press send there.`:'Not sent yet. Paste the message into your text to this customer and press send there.':'If nothing opened, press Copy and paste it into your messages.'} Sent it? Come back and press "I sent it", so this person is not suggested again too soon.</p></div></div>`}).join('');
+  if(!cards.some(q=>q.k===cur)){cur=cards[0]?.k||'';editing=''}
+  {const n=G.sentToday,all=n+cards.length;$('prog').hidden=!cards.length||!all;$('prog').innerHTML=`<span class="pips" aria-hidden="true">${Array.from({length:all},(_,i)=>`<i${i<n?' class="on"':''}></i>`).join('')}</span><span>${n?`${n} of ${all} messaged today`:`${pl(all,'message')} to send today`}</span>`}
+  $('today').innerHTML=cards.map(q=>{const m=words(q),{t,e,sms,mail}=links(q),off=named?'':' disabled',live=named&&!!S.name,open=q.k===cur,as=asked.has(q.k),nm=q.client||'this customer',ed=editing===q.k,step=did.get(q.k)||'',k=` data-k="${q.k}"`,
+      lead=(c,h)=>h.replace('class="?"',`class="${c?'main':'quiet'}"`),
+      copyb=l=>`<button class="?" data-a="copy"${k}${off} aria-label="${esc('Copy the message for '+nm)}">${l}</button>`,
+      numb=t||e?`<button class="?" data-a="num"${k} data-v="${esc(t||e)}"${live?'':' disabled'} aria-label="${esc((t?'Copy the number of ':'Copy the email of ')+nm)}">Copy ${t?'number':'email'}</button>`:'',
+      ln=(h,l)=>live?`<a class="?" href="${h}" aria-label="${esc(l+' '+nm)}">${l}</a>`.replace('"?"','"btn ?"').replace('btn ?','btn #'):`<button class="?" disabled>${l}</button>`,
+      go=(h,l,c)=>h?lead(c,ln(h,l)).replace('btn #','btn '+(c?'main':'quiet')):'';
+    const acts=BOXED?(numb?lead(!step,numb)+lead(step==='num',copyb('Copy message')):lead(!step,copyb('Copy message'))):PC?lead(!as,copyb('Copy message'))+go(sms,'Open in texting app',false)+go(mail,'Email',false):sms||mail?go(sms,'Text this message',!as)+go(mail,'Email',!as&&!sms)+lead(false,copyb('Copy')):lead(!as,copyb('Copy message'));
+    return `<article class="card c${fade(q.age)}${as?' asked':''}${open?' open':''}"${k}>
+<div class="who"><h3 tabindex="-1"><button class="pickme" data-a="open"${k} aria-expanded="${open}">${esc(q.client||'No name')}</button></h3><span class="amt">${esc(fmt(q.total))}${q.high?'+':''}</span><small>${small(q)}</small><div class="extra">${t||e?`<small class="to">${t&&SM()&&!BOXED&&S.name?`<a href="tel:${t}" aria-label="${esc('Call '+nm)}">Call ${esc(q.phone)}</a>`:esc(t?q.phone:q.email)}</small>`:'<small class="to">No phone or email in your list</small>'}${q.age>180?'<small>Older than 6 months. Check they still expect to hear from you.</small>':''}${q.others?`<small>${pl(q.others,'more open quote')} for this customer. One message a day is enough.</small>`:''}</div></div>
+<div class="body">${q.note?`<p class="mine"><b>From your file, only you see this:</b> ${esc(q.note)}</p>`:''}<p class="which">${q.back&&!q.n?'They said later':['First message','Second message','Last message'][q.n]}</p>
+${ed?`<label class="vh" for="ed">The message to ${esc(nm)}</label><textarea id="ed" class="bubble" rows="6"${k}>${esc(m)}</textarea><p class="row edit"><button class="quiet" data-a="eddone"${k}>Done</button>${S.name?`<button class="quiet" data-a="edall"${k}>Use for every ${['first','second','last'][stage(q)]} message</button>`:''}<button class="link" data-a="edback"${k}>Start again</button></p>`:`<blockquote class="bubble">${esc(m)}</blockquote><p class="edit"><button class="link" data-a="edit"${k}${off} aria-label="${esc('Change the words for '+nm)}">Change the words</button>${TPL()[stage(q)]&&!edits.has(q.k)?` <button class="link" data-a="tplback"${k}>Go back to our words</button>`:''}</p>${peek?.k===q.k?(l=>`<div class="mine peek" role="group" aria-label="Check before you use it for everyone"><p><b>Read what the others will get:</b></p>${l.map(o=>`<p><b>${esc(o.client||'No name')}</b><br>${esc(P.fill(peek.t,o,biz()))}</p>`).join('')||'<p>Nobody else is waiting for this message yet. It is used from now on.</p>'}<p class="row"><button class="main" data-a="tplyes"${k}>Yes, use it for everyone</button><button class="quiet" data-a="tplno"${k}>No, only for ${esc(nm)}</button></p></div>`)([...new Map([...cards,...G.due].filter(c=>c.k!==q.k&&stage(c)===stage(q)&&!edits.has(c.k)).map(c=>[c.k,c])).values()].slice(0,2)):''}`}
+<div class="row go">${acts}</div>
+${named?'':'<p class="need"><a href="#biz">Add your business name</a> to use these buttons.</p>'}${named&&!S.name&&(t||e)?'<p class="need">Sample only. Load your list to message real customers.</p>':''}
+<div class="ask"${as?'':' hidden'}><p>${BOXED?`Paste it into a new ${t||!e?'text':'email'}${t||e?' to '+esc(t?q.phone:e):''} and press send there.`:sms||mail?'If nothing opened, press Copy and paste it into your messages.':'Paste it into your messages and press send there.'} Did it go?</p></div>
+<div class="row done"><button class="${as?'main':'link'}" data-a="sent"${k} data-t="${q.total}"${off} aria-label="${esc('I sent it: '+(q.client||'no name'))}">${as?'Yes, I sent it':'I already sent it'}</button>${as?`<button class="quiet" data-a="notyet"${k}>Not yet</button>`:''}${act('stop',q,'Do not contact','link stop')}</div></div></article>`}).join('');
   const sheet=win?`<div class="stamped"><div><h3 tabindex="-1" id="winh">${esc(win.q.client||'No name')}</h3><span class="amt">${esc(fmt(win.q.total))}</span><small>${esc(new Date(win.day).toLocaleDateString(undefined,{day:'numeric',month:'long',year:'numeric',timeZone:'UTC'}))}${S.name?'':'. Sample data, made up'}</small></div><div class="inkbox" aria-hidden="true"><span class="ink${win.fresh?' land':''}">WON</span></div><div class="tally"><b class="num" id="winsum">${esc(fmt(r.sum))}</b><small>won after a message</small></div><button class="quiet" data-a="undo">Undo</button></div>`:'';
   {const few=!S.name&&SM()&&!all5&&!pins.size&&cards.length>2;$('today').classList.toggle('few',few);$('allcards').hidden=!few;$('allcards').textContent=`Show all ${cards.length} sample customers`}
-  $('talk').innerHTML=(win?sheet:'')+(steps.length&&!win?`<div class="row"><button class="quiet" data-a="undo">Undo: ${esc(steps[steps.length-1].t)}</button></div>`:'')+(G.talk.length?`<h3 class="sub">Already messaged</h3>`+G.talk.map(q=>{const back=q.res==='replied';return `<div class="mini"><span><b>${esc(q.client||'No name')}</b>, ${esc(fmt(q.total))}. ${back?'They replied.':G.done.includes(q)?'Three messages sent. Leave this one.':'You marked '+pl(q.sent0,'message')+' as sent.'}</span><div class="row">${back?act('back',q,'Not a reply'):act('replied',q,'They replied')}${act('won',q,'Won')}${act('lost',q,'Lost')}${more(act('later',q,'They said later')+(back?'':act('unsent',q,'Not sent'))+act('stop',q,'Do not contact'))}</div></div>`}).join(''):'');
+  $('talk').innerHTML=(win?sheet:'')+(steps.length&&!win?`<div class="row"><button class="link" data-a="undo">Undo: ${esc(steps[steps.length-1].t)}</button></div>`:'')+(G.talk.length?`<h3 class="sub">Waiting for an answer</h3><p class="fine">When someone answers, mark it here. We stop suggesting them, or tell you when to try again.</p>`+G.talk.map(q=>{const back=q.res==='replied';return `<div class="mini"><span><b>${esc(q.client||'No name')}</b>, ${esc(fmt(q.total))}. ${back?'They replied.':G.done.includes(q)?'Three messages sent. Leave this one.':'You marked '+pl(q.sent0,'message')+' as sent.'}</span><div class="row">${back?act('back',q,'Not a reply'):act('replied',q,'They replied')}${act('won',q,'Won')}${act('lost',q,'Lost')}${more(act('later',q,'They said later')+(back?'':act('unsent',q,'Not sent'))+act('stop',q,'Do not contact'))}</div></div>`}).join(''):'');
   const M=[...G.later,...G.marked],what={later:q=>'said later. Back in '+pl(q.due,'day'),won:()=>'marked won',lost:()=>'marked lost',stop:()=>'do not contact'};
   $('marked').innerHTML=M.length?`<details${$('marked').querySelector('details[open]')?' open':''}><summary>${pl(M.length,'customer')} set aside</summary>${M.slice(0,100).map(q=>`<div class="mini"><span><b>${esc(q.client||'No name')}</b>, ${esc(what[q.res](q))}${q.res==='won'?' <i class="inked" aria-hidden="true">WON</i>':''}</span><div class="row">${act('back',q,'Put back')}</div></div>`).join('')}</details>`:'';
   const any=Object.keys(L.jobs).length,no=Object.keys(L.stop).length,btn=(a,l)=>`<button data-a="${a}">${ask===a?'Tap again to confirm':l}</button> `;
-  $('keep').innerHTML=(S.name&&!saved?'':S.name?'<p>Use one device. Progress and do-not-contact marks do not reach your other phones or computers.</p><p>Saved in this browser only: your business name, what each status means, which file layouts and columns you checked, message dates, amounts and results. Customers are stored as codes, not names, but someone using this device could work out who they are. Clear it on a shared device.</p>':'<p>This is the sample, so nothing is saved.</p>')+(G.old.length?`<p>${pl(G.old.length,'quote')} older than 6 months left out of the daily list.</p>`:'')+(r.won?'<p>"Won after a message" does not prove the message won the job. Some of these customers may have said yes anyway.</p>':'')+(any||S.name&&(mem.biz||mem.ok.length||Object.keys(mem.st).length)?btn('clear','Clear progress, name and settings'):'')+(no?btn('clearstop','Clear do-not-contact list'):'')+(S.name?(any||no?'<button data-a="backup">Copy a backup</button> ':'')+'<button data-a="restore">Restore a backup</button><p>A backup is a piece of text with your business name, progress and do-not-contact marks. Customers are in it as codes, not names. If this browser loses your progress, load your quote file, press Restore and paste it.</p>':'');
+  $('keep').innerHTML=(S.name&&!saved?'':S.name?'<p>Use one device. Progress and do-not-contact marks do not reach your other phones or computers.</p><p>Saved in this browser only: your business name, your own message words, what each status means, which file layouts and columns you checked, message dates, amounts and results. Customers are stored as codes, not names, unless you tick "Keep this list on this device". Someone using this device could work out who they are. Clear it on a shared device.'+(kept?' Clearing progress does not delete the kept list. Untick the box at the top for that.':'')+'</p>':'<p>This is the sample, so nothing is saved.</p>')+(G.old.length?`<p>${pl(G.old.length,'quote')} older than 6 months left out of the daily list.</p>`:'')+(r.won?'<p>"Won after a message" does not prove the message won the job. Some of these customers may have said yes anyway.</p>':'')+(any||S.name&&(mem.biz||mem.ok.length||Object.keys(mem.st).length)?btn('clear','Clear progress, name and settings'):'')+(no?btn('clearstop','Clear do-not-contact list'):'')+(S.name?(any||no?'<button data-a="backup">Copy a backup</button> ':'')+'<button data-a="restore">Restore a backup</button><p>A backup is a piece of text with your business name, your own message words, progress and do-not-contact marks. Customers are in it as codes, not names. If this browser loses your progress, load your quote file, press Restore and paste it.</p>':'');
   if(win&&win.fresh){win.fresh=false;climb(win.from,r.sum)}
   list();
 }
@@ -365,48 +453,64 @@ function plan(){
 function climb(a,b){const e=$('winsum');if(!e||matchMedia('(prefers-reduced-motion:reduce)').matches)return;const t0=performance.now(),go=t=>{if(!e.isConnected)return;const x=Math.min(1,Math.max(0,(t-t0-200)/600)),y=1-(1-x)**3;e.textContent=fmt(a+(b-a)*y);if(x<1)requestAnimationFrame(go)};e.textContent=fmt(a);requestAnimationFrame(go)}
 const NAME={sent:'marked as messaged by you',replied:'replied',later:'later, back in 30 days',won:'won',lost:'lost',stop:'do not contact'};
 let tapped=-1e3,hide,win=null;
-function toast(t,plain){$('toast').hidden=!t;$('toast').lastElementChild.hidden=!!plain;clearTimeout(hide);if(t){$('toast').firstElementChild.textContent=t;hide=setTimeout(()=>$('toast').hidden=true,9000)}}
+function toast(t,plain,ms){swap=null;$('toast').hidden=!t;$('toast').lastElementChild.hidden=!!plain;clearTimeout(hide);if(t){$('toast').firstElementChild.textContent=t;hide=setTimeout(()=>{$('toast').hidden=true;swap=null},ms||7000)}}
 /* A page here cannot save files for everyone, so a backup is text to copy. It never leaves the device by itself, and restoring one can add a do-not-contact mark but never remove it. */
 function backup(b){const box=$('backbox');box.hidden=false;$('backtext').value=JSON.stringify({wonback:1,data:mem});$('backtext').readOnly=true;$('backgo').hidden=true;$('backlab').textContent='Copy this text and keep it somewhere private, such as a note or an email to yourself.';$('backtext').focus();$('backtext').select();try{navigator.clipboard.writeText($('backtext').value).then(()=>{toast('Backup copied. Paste it somewhere private.',1);say('Backup copied')},()=>{})}catch{}}
 function merge(x){const n=clean(x);for(const k in n.log.stop)mem.log.stop[k]=mem.log.stop[k]||n.log.stop[k];for(const k in n.log.jobs){const o=mem.log.jobs[k],e=n.log.jobs[k],w=v=>Math.max(v.last,v.at);if(!o||w(e)>w(o)||w(e)===w(o)&&e.sent>o.sent)mem.log.jobs[k]=e}
-  mem.biz=mem.biz||n.biz;mem.st={...n.st,...mem.st};mem.ok=[...new Set([...n.ok,...mem.ok])].slice(-20);mem.maps={...n.maps,...mem.maps}}
+  mem.biz=mem.biz||n.biz;mem.st={...n.st,...mem.st};mem.ok=[...new Set([...n.ok,...mem.ok])].slice(-20);mem.maps={...n.maps,...mem.maps};mem.tpl={...n.tpl,...mem.tpl}}
 function restore(){$('backbox').hidden=false;$('backtext').value='';$('backtext').readOnly=false;$('backgo').hidden=false;$('backlab').textContent='Paste your backup text here';$('backtext').focus()}
 function restored(){let x;const no=()=>{toast('That is not a WonBack backup. Copy the whole text and try again.',1);say('That is not a WonBack backup')};if($('backtext').value.length>5e6)return no();try{const v=$('backtext').value.replace(/^> ?/gm,'').replace(/[\u201c\u201d]/g,'"').replace(/[\r\n]+/g,''),a=v.indexOf('{');let z=-1,d=0,q=false;for(let i=a;i>-1&&i<v.length;i++){const c=v[i];if(q){if(c==='\\')i++;else if(c==='"')q=false}else if(c==='"')q=true;else if(c==='{')d++;else if(c==='}'&&!--d){z=i;break}}x=JSON.parse(v.slice(a,z+1))}catch{return no()}if(x?.wonback!==1||!x.data?.log)return no();
   if(saved)pull();merge(x.data);win=null;steps=[];S.buckets={...mem.st,...S.buckets};save();$('biz').value=mem.biz;$('backbox').hidden=true;$('backtext').value='';draw();toast('Backup restored',1);say('Backup restored');$('planh').focus({preventScroll:true})}
-function mark(a,k,t0){
+function showcur(){$('today').querySelectorAll('.card').forEach(c=>{const o=c.dataset.k===cur;c.classList.toggle('open',o);c.querySelector('.pickme').setAttribute('aria-expanded',o)})}
+const cardof=k=>$('today').querySelector(`.card[data-k="${k}"]`);
+/* Buttons that only change what is on the screen. Nothing is recorded. */
+function look(a,k){const q=G.cards.find(q=>q.k===k);
+  if(a==='open'){const same=cur===k;cur=k;if(editing&&editing!==k){editing='';plan()}else showcur();if(!same||!SM()){const c=cardof(k),y=c.getBoundingClientRect().top;if(y<0||y>innerHeight*.6)c.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}cardof(k).querySelector('.pickme').focus({preventScroll:true});return true}
+  if(a==='edit'){peek=null;editing=k;plan();const t=$('ed');t.focus();t.setSelectionRange(t.value.length,t.value.length);return true}
+  if(a==='eddone'||a==='edback'){if(a==='edback')edits.delete(k);editing='';plan();cardof(k)?.querySelector('[data-a=edit]')?.focus();return true}
+  if(a==='edall'){let t='';try{t=P.gaps($('ed').value,q,biz())}catch{}if(!t.trim()||!/\{name\}|\{job\}/.test(t)&&t.length<12){toast('Take out what fits only this customer, such as a price, a date or a suburb.',1);return true}toast('');edits.set(k,{t:$('ed').value,b:biz()});editing='';peek={k,t};plan();cardof(k)?.querySelector('.peek')?.scrollIntoView({block:'nearest'});cardof(k)?.querySelector('[data-a=tplyes]')?.focus({preventScroll:true});say('Read what the others will get, then choose');return true}
+  if(a==='tplyes'){if(!peek)return true;if(saved)pull();const n=stage(q);mem.tpl={...mem.tpl,[n]:peek.t};save();peek=null;edits.delete(k);plan();toast('Saved. These words are used for every '+['first','second','last'][n]+' message.',1);say('Saved for everyone');cardof(k)?.querySelector('.go .main')?.focus({preventScroll:true});return true}
+  if(a==='tplno'){peek=null;plan();cardof(k)?.querySelector('.go .main')?.focus({preventScroll:true});return true}
+  if(a==='tplback'){if(saved)pull();const m={...mem.tpl};delete m[stage(q)];mem.tpl=m;save();plan();cardof(k)?.querySelector('[data-a=edit]')?.focus();return true}
+  if(a==='notyet'){asked.delete(k);did.delete(k);plan();cardof(k)?.querySelector('.go .main')?.focus();return true}
+  if(a==='bizedit'){bizopen=true;$('biz').parentNode.hidden=false;$('signed').hidden=true;$('biz').focus();return true}
+  return false}
+function mark(a,k,t0){peek=null;if(swap&&a!=='sure'&&a!=='fix')toast('');
   if(a==='backup')return backup();if(a==='restore')return restore();if(a==='backgo')return restored();if(a==='backx'){$('backbox').hidden=true;$('backtext').value='';return}
   if(a==='fix'){$('checkd').open=true;$('checkband').scrollIntoView({block:'start'});return document.querySelector('#cols select')?.focus({preventScroll:true})}
-  if(a==='sure'){S.sure=true;if(R.map.status>-1){if(saved)pull();mem.ok=[...mem.ok,shape()].slice(-20);if(Object.keys(S.map).length)mem.maps={...mem.maps,[headKey(R.head)]:S.map};save()}plan();$('planh').focus();return}
+  if(a==='sure'){S.sure=true;cur='';if(R.map.status>-1){if(saved)pull();mem.ok=[...mem.ok,shape()].slice(-20);if(Object.keys(S.map).length)mem.maps={...mem.maps,[headKey(R.head)]:S.map};save()}if(kept)keep(true);plan();$('planh').focus();return}
   if(S.name&&saved)pull();
   win=null;$('backbox').hidden=true;$('backtext').value='';const L=log(),spot=G.cards.findIndex(q=>q.k===k);
   if(a==='clear'||a==='clearstop'){
     if(ask!==a){ask=a;plan();say('Tap again to confirm');return document.querySelector(`[data-a="${a}"]`)?.focus()}
-    if(a==='clear'){L.jobs=P.empty().jobs;if(S.name){mem.biz='';mem.st={};mem.ok=[];mem.maps={};$('biz').value=''}}else L.stop=P.empty().stop;
+    if(a==='clear'){L.jobs=P.empty().jobs;if(S.name){mem.biz='';mem.st={};mem.ok=[];mem.maps={};mem.tpl={};$('biz').value=''}}else L.stop=P.empty().stop;
     steps=[];ask='';toast('')
-  }else if(a==='undo'){const u=steps.pop(),ok=u&&P.undo(L,u),p=steps[steps.length-1];toast(ok?'Undone. '+(p?'Before that: '+p.t:(u.t||'').split(':')[0]+' is back as before.'):'Not undone. It was changed in another tab.',!(ok&&p));say(ok?'Undone':'Not undone. It was changed in another tab.')}
+  }else if(a==='undo'){const u=steps.pop(),ok=u&&P.undo(L,u),p=steps[steps.length-1];if(ok){if(u.ed)edits.set(u.k0,u.ed);cur=u.k0}toast(ok?'Undone. '+(p?'Before that: '+p.t:(u.t||'').split(':')[0]+' is back as before.'):'Not undone. It was changed in another tab.',!(ok&&p));say(ok?'Undone':'Not undone. It was changed in another tab.')}
   else{/* Two quotes can share one code when the file has no quote numbers, so the amount on the button decides. */
     const all=[...R.list,...R.quotes].filter(x=>P.job(x)===k),q=all.find(x=>x.total===+t0)||all[0];if(!q)return;ask='';
     const t=(q.client||'No name')+': '+(a==='back'?'put back':a==='unsent'?'one message taken off':NAME[a]);
-    if(a==='back'){P.putBack(L,q);steps=[];toast('')}else if(a==='unsent'){P.unsend(L,q);steps=[];toast('')}else{const from=a==='won'?P.results(R.quotes,L,!!S.name&&R.map.status<0,R.currencies.length===1?R.currencies[0]:'').sum:0;steps.push({...P.mark(L,a,q,today),t});if(L.jobs[k]&&R.currencies.length===1)L.jobs[k].cur=R.currencies[0];if(a==='won')win={q,from,fresh:true,day:today};steps=steps.slice(-10);pins.delete(k);asked.delete(k);toast(win?'':a==='sent'?'Noted: you messaged '+(q.client||'this customer')+' yourself':t)}say(t)}
+    if(a==='back'){P.putBack(L,q);steps=[];toast('')}else if(a==='unsent'){P.unsend(L,q);steps=[];toast('')}else{const from=a==='won'?P.results(R.quotes,L,!!S.name&&R.map.status<0,R.currencies.length===1?R.currencies[0]:'').sum:0;steps.push({...P.mark(L,a,q,today),t,k0:k,ed:edits.get(k)});if(L.jobs[k]&&R.currencies.length===1)L.jobs[k].cur=R.currencies[0];if(a==='won')win={q,from,fresh:true,day:today};steps=steps.slice(-10);pins.delete(k);asked.delete(k);did.delete(k);edits.delete(k);editing='';toast(win?'':a==='sent'?'Marked as sent to '+(q.client||'this customer'):t)}say(t)}
   if(S.name)save();plan();
   if(win){$('winh').focus({preventScroll:true});$('talk').querySelector('.stamped').scrollIntoView({block:'nearest'});return}
-  const h=spot>-1?$('today').querySelectorAll('h3')[Math.min(spot,G.cards.length-1)]:null;(h||$('planh')).focus({preventScroll:spot<0&&a!=='clear'&&a!=='undo'});
+  if(spot>-1&&G.cards.length&&!G.cards.some(q=>q.k===cur&&q.k!==k)){}
+  if(spot>-1&&G.cards.length){cur=(G.cards[spot]||G.cards[0]).k;showcur()}
+  const h=spot>-1||a==='undo'?$('today').querySelector('.open h3'):null;(h||$('planh')).focus({preventScroll:spot<0&&a!=='clear'&&a!=='undo'});
 }
 function slide(){const p=+$('pct').value;$('wif').textContent=fmt(R.open.sum*p/100);$('pctl').textContent=`if you won back ${p}% of the open money`}
 function why(q){if(G0)return'Check the status first';const k=P.job(q),has=l=>l.find(x=>x.k===k);let x;
   if(x=has(G.sold))return x.saw?(x.saw==='won'?'Won':'Lost')+' in an earlier file':x.note?'Not suggested. Your note says: '+esc(x.note):'Looks finished in your file';if(x=has(G.held))return'Held. '+(x.hold?'Your file says: '+esc(x.hold):'Another row says not to contact them.');if(has(G.stop))return'Do not contact';if(has(G.cards))return'On today\'s list';if(x=has(G.marked))return x.res==='won'?'You marked it won':'You marked it lost';if(x=has(G.later))return'Later, in '+pl(x.due,'day');
   if(x=has(G.talk))if(x.res==='replied')return'They replied';if(has(G.done))return'Three messages sent';if(x=has(G.wait))return x.no?'They said no to another quote':'Wait '+pl(x.due,'day');return''}
 function list(){
-  $('none').hidden=!!R.list.length||R.map.total<0;$('t').hidden=$('copyall').disabled=!R.list.length;
-  document.querySelector('#t tbody').innerHTML=R.list.slice(0,shown).map((q,i)=>{const w=why(q);return `<tr role="row"><td role="cell">${esc(q.client||'No name')}<small>${esc([q.title,q.num&&'#'+q.num.replace(/^#/,'')].filter(Boolean).join(' · '))}</small></td><td role="cell" class="amt">${esc(fmt(q.total))}${q.high?'+':''}</td><td role="cell"><span class="age a${fade(q.age)}">${q.age===null?'':'<i aria-hidden="true"></i>'}${age(q.age)}</span></td><td role="cell"${w.length>26?' class="long"':''}>${w?`<small>${w}</small>`:`<button data-i="${i}" aria-label="${esc('Write a message to '+(q.client||'this customer'))}">Write</button>`}</td></tr>`}).join('');
+  $('addone').hidden=!S.name||R.map.total<0;$('none').hidden=!!R.list.length||R.map.total<0;$('t').hidden=$('copyall').disabled=!R.list.length;
+  document.querySelector('#t tbody').innerHTML=R.list.slice(0,shown).map((q,i)=>{const w=why(q);return `<tr role="row"><td role="cell">${esc(q.client||'No name')}<small>${esc([q.title,q.num&&'#'+q.num.replace(/^#/,'')].filter(Boolean).join(' · '))}</small></td><td role="cell" class="amt">${esc(fmt(q.total))}${q.high?'+':''}</td><td role="cell"><span class="age a${fade(q.age)}">${q.age===null?'':'<i aria-hidden="true"></i>'}${age(q.age)}</span></td><td role="cell"${w.length>26?' class="long"':''}>${w?`<small>${w}</small>`:`<button data-i="${i}" aria-label="${esc('Write a message to '+(q.client||'this customer'))}">Write</button>`}${S.name&&hand()?` <button class="link" data-del="${i}" aria-label="${esc('Remove '+(q.client||'this quote'))}">Remove</button>`:''}</td></tr>`}).join('');
   $('more').hidden=R.list.length<=shown;
 }
-async function copy(text,b){const w=b.dataset.l=b.dataset.l||b.textContent;$('manual').hidden=true;try{await Promise.race([navigator.clipboard.writeText(text),new Promise((r,j)=>setTimeout(j,1500))]);b.textContent='Copied';say(b.dataset.a==='num'?'Contact copied':b.id==='copyall'?'List copied':'Message copied')}catch{const c=b.closest('.card');(c?b.closest('.row'):$('listband').querySelector('.in')).after($('manual'));$('manual').hidden=false;$('mtext').value=text;$('mtext').focus();$('mtext').select()}setTimeout(()=>b.textContent=w,1500)}
+async function copy(text,b){const w=b.dataset.l=b.dataset.l||b.textContent;$('manual').hidden=true;try{await Promise.race([navigator.clipboard.writeText(text),new Promise((r,j)=>setTimeout(j,1500))]);b.textContent='Copied';say(b.dataset.a==='num'?'Contact copied':b.id==='copyall'?'List copied':'Message copied')}catch{const c=b.isConnected?b.closest('.card'):cardof(b.dataset.k);(c?c.querySelector('.go'):$('listband').querySelector('.in')).after($('manual'));$('manual').hidden=false;$('mtext').value=text;$('mtext').focus();$('mtext').select()}setTimeout(()=>{if(b.isConnected)b.textContent=w},1500)}
 function fail(t){if(!S.name){show(false);$('back').hidden=true}$('sample').hidden=false;warn([t,...(S.name?notes:[])]);$('msg').scrollIntoView({block:'nearest'})}
 let wait;
 const lib=()=>self.XLSX?Promise.resolve():wait||(wait=new Promise((r,j)=>{const s=document.createElement('script'),no=()=>{wait=null;s.remove();j(Error('lib'))},t=setTimeout(no,20000);s.src='xlsx.js';s.onload=()=>{clearTimeout(t);self.XLSX?r():no()};s.onerror=()=>{clearTimeout(t);no()};document.head.append(s)}));
 let job=0;
-async function load(f){
+async function load(f,typed){
   if(!f)return;const my=++job;
   if(f.size>25e6)return fail('That file is over 25 MB. Export a shorter date range and try again.');
   const before=$('src').textContent;
@@ -434,38 +538,93 @@ async function load(f){
     }else rows=C.parseCSV(t);
     if(my!==job)return;
     if(rows.length<2)throw Error('empty');
-    win=null;S={rows,sheets,sheet,noval,twice,other,name:f.name,map:{},buckets:{},ds:null};shown=10;steps=[];ask='';pins.clear();asked.clear();toast('');if(saved)pull();S.map=known(rows);S.buckets={...mem.st};if(!mem.biz&&biz()){mem.biz=biz();save()}$('biz').value=mem.biz;draw();
+    const old=S.name&&(kept||made)?{S,kept}:null;document.body.classList.remove('bringing');win=null;S={rows,sheets,sheet,noval,twice,other,name:f.name,map:{},buckets:{},ds:null,sure:!!typed};shown=10;steps=[];ask='';pins.clear();asked.clear();did.clear();edits.clear();editing='';cur='';toast('');made=/^Your (typed|pasted)/.test(f.name);if(saved)pull();S.map=known(rows);S.buckets={...mem.st};if(kept)keep(true);if(!mem.biz&&biz()){mem.biz=biz();save()}$('biz').value=mem.biz;draw();if(old){toast('Your old list was replaced.',0,20000);swap=old}
     ($('bookbox').hidden?$('msg'):$('bookbox')).scrollIntoView({block:'start'});if($('bookbox').hidden){$('msg').tabIndex=-1;$('msg').focus({preventScroll:true});say(f.name+' loaded. '+notes[0])}else{$('src').focus({preventScroll:true});say(`${f.name} loaded. ${fmt(R.open.sum)} open.`)};
   }catch(e){if(my!==job)return;$('src').textContent=before;
     const x=/password|encrypt/i.test(e.message)?'pass':e.message;
     fail({lib:'The Excel reader did not load. Save the file as CSV and try that.',pdf:'That is a PDF. Export your quotes as CSV or Excel and try again.',pass:'This file has a password. Remove it in Excel, save, and try again.',empty:'We found no rows in that file. Export your quotes as CSV or Excel and try again.'}[x]||'We could not read that file. Export your quotes as CSV or Excel and try again.')}
 }
-function sample(){job++;win=null;steps=[];ask='';pins.clear();asked.clear();toast('');demo=P.empty();S={rows:SAMPLE,name:'',map:{},buckets:{},ds:null};$('biz').value='';shown=10;draw()}
+function sample(){const old=S.name&&made&&!kept?{S,kept}:null;made=false;job++;win=null;steps=[];ask='';pins.clear();asked.clear();did.clear();edits.clear();editing='';cur='';toast('');demo=P.empty();S={rows:SAMPLE,name:'',map:{},buckets:{},ds:null};$('biz').value='';shown=10;draw();if(old){toast('Your list was closed.',0,20000);swap=old}}
 $('file').addEventListener('change',e=>{load(e.target.files[0]);e.target.value=''});
-$('allcards').addEventListener('click',()=>{all5=true;plan();$('today').querySelectorAll('h3')[2]?.focus({preventScroll:true})});
+$('tomsg').addEventListener('click',e=>{e.preventDefault();$('plan').scrollIntoView({block:'start'});$('planh').focus({preventScroll:true})});
+$('allcards').addEventListener('click',()=>{all5=true;plan();$('today').querySelectorAll('.pickme')[2]?.focus({preventScroll:true})});
 {const hint=()=>{const r=$('sure').getBoundingClientRect();$('surehint').hidden=$('sure').hidden||R.map.status<0||SM()||r.bottom<innerHeight-2||$('proof').getBoundingClientRect().bottom<=r.top+4};addEventListener('scroll',hint,{passive:true});addEventListener('resize',hint);new MutationObserver(hint).observe($('sure'),{attributes:true,attributeFilter:['hidden']})}
 $('sample').addEventListener('click',()=>{sample();$('file').focus()});
 for(const v of['dragover','dragleave','drop'])document.addEventListener(v,e=>{e.preventDefault();$('drop').classList.toggle('drag',v==='dragover');if(v==='drop')load(e.dataTransfer.files[0])});
 $('pct').addEventListener('input',slide);
 let typing;$('biz').addEventListener('input',()=>{clearTimeout(typing);typing=setTimeout(()=>{if(S.name){if(saved)pull();mem.biz=$('biz').value;save()}const f=document.activeElement,d=f?.dataset||{};plan();if(d.a&&!f.isConnected)document.querySelector(`#plan [data-a="${d.a}"][data-k="${d.k}"]`)?.focus()},250)});
-addEventListener('storage',e=>{if(e.key===KEY&&S.name&&saved){win=null;pull();plan()}});
+addEventListener('storage',e=>{if(e.key===LIST){if(kept&&e.newValue)opened(e.newValue);else{if(!e.newValue)kept=false;made=!kept&&hand();keepsay()}}if(e.key===KEY&&S.name&&saved){win=null;pull();plan()}});
 const newday=()=>{if(day()!==today){today=day();/* An error or the welcome-back note stays until a file is chosen. */if(!$('bookbox').hidden)draw()}};setInterval(newday,60000);addEventListener('focus',newday);document.addEventListener('visibilitychange',newday);
 /* The page cannot see whether a message really went out, so it asks. */
-const nudge=b=>{const c=b.closest('.card');if(c){asked.add(c.querySelector('[data-a=sent]').dataset.k);c.classList.add('asked');c.querySelector('.ask').hidden=false}};
-$('plan').addEventListener('click',e=>{const go=e.target.closest('.card a.btn');if(go)nudge(go);const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const a=b.dataset.a,k=b.dataset.k;
-  if(a==='num')return copy(b.dataset.v,b);if(a==='copy')nudge(b);if(a==='copy')return copy(words(G.cards.find(q=>q.k===k)),b);
+const nudge=(b,w)=>{const c=b.closest('.card');if(!c)return;const k=c.dataset.k;if(w)did.set(k,w);if(w!=='num')asked.add(k);setTimeout(()=>{if(!editing){const at=scrollY,mv=$('manual').closest('.card')&&!$('manual').hidden;plan();scrollTo(0,at);if(mv&&cardof(k)){cardof(k).querySelector('.go').after($('manual'));$('manual').hidden=false;$('mtext').focus();$('mtext').select()}else if(cur===k)cardof(k)?.querySelector(w==='num'?'.go .main':'.done .main')?.focus({preventScroll:true})}},w?900:400)};
+$('plan').addEventListener('click',e=>{const go=e.target.closest('.card a.btn');if(go)return nudge(go);const b=e.target.closest('[data-a]')||e.target.closest('.card:not(.open)')?.querySelector('.pickme');if(!b||b.disabled)return;const a=b.dataset.a,k=b.dataset.k;
+  if(look(a,k))return;
+  if(a==='num'){nudge(b,'num');return copy(b.dataset.v,b)}if(a==='copy'){nudge(b,'copy');return copy(words(G.cards.find(q=>q.k===k)),b)}
   /* The next card slides under the thumb, so ignore a second tap for a moment. */
   if(e.timeStamp-tapped<700)return;tapped=e.timeStamp;mark(a,k,b.dataset.t)});
+$('today').addEventListener('keydown',e=>{if(e.key==='Escape'&&e.target.id==='ed')look('eddone',e.target.dataset.k)});
+$('today').addEventListener('input',e=>{if(e.target.id!=='ed')return;const k=e.target.dataset.k,q=G.cards.find(q=>q.k===k);edits.set(k,{t:e.target.value,b:biz()});const l=links(q);cardof(k).querySelectorAll('.go a.btn').forEach(a=>a.href=a.href.startsWith('sms:')?l.sms:l.mail)});
+$('biz').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('biz').blur();clearTimeout(typing);if(S.name){if(saved)pull();mem.biz=$('biz').value;save()}plan();$('today').querySelector('.open .go .main,.open .go a.main')?.focus({preventScroll:true})}});
+/* Bringing in a list: how each program gives you a file, taken from its own help pages. */
+{const SOFT={
+ '':['Pick your program',['Pick your program above and we show the steps.'],''],
+ jobber:['Jobber',['Open Insights, then Reports, then Quotes Report.','Press Export. Jobber emails you a CSV file.','Open the email on this device, save the file, then choose it here.'],'help.getjobber.com'],
+ qb:['QuickBooks Online',['Open All apps, then Sales & Get Paid, then Sales transactions.','Set Type to Estimates and pick your dates.','Press Export to Excel, then choose that file here.'],'quickbooks.intuit.com'],
+ hcp:['Housecall Pro',['Open your Estimate List.','Look for Export under Actions. The file comes by email.','Save the file, then choose it here.'],'help.housecallpro.com'],
+ st:['ServiceTitan',['Open Reports and find Opportunity and Estimate Follow Up.','Pick your dates and run it.','Export it as an Excel or CSV file, then choose it here.'],'help.servicetitan.com'],
+ sm8:['ServiceM8',['In the online dashboard, turn on the Advanced Reporting Pack add-on.','Open the Reports tab and export the Job List as a CSV file.','Choose that file here.'],'support.servicem8.com'],
+ trad:['Tradify',['Open the Quotes page.','Tick the quotes you want. If you tick none, you get every quote in the tab you are on.','Press the Export icon, then choose that file here.'],'help.tradifyhq.com'],
+ xero:['Xero',['Xero has no export button on the quotes list, so use a report.','Run the Receivable Invoice Detail report with the "All quote details" format.','Export it to Excel, then choose that file here.'],'Xero\'s product ideas site'],
+ sheet:['Excel, Google Sheets or Numbers',['Each quote needs its own row, with one row of headings on top.','You need a customer and an amount. Phone, job, date sent and status help.','In Google Sheets choose File, Download, CSV. Then choose that file here.'],''],
+ other:['Something else',['Look on the quotes or estimates page for Export, Download or Reports.','Choose CSV or Excel if it asks.','No export? Copy the rows from the screen and use Paste.'],''],
+ paper:['On paper or in my head',['Use Type to enter the people who are still waiting.','Start with the biggest five. It takes a few minutes.'],'']};
+const HEAD=['Customer','Phone','Job','Amount','Date sent','Status'],q=v=>/[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v,csv=rows=>rows.map(r=>r.map(v=>q(String(v))).join(',')).join('\r\n'),err=t=>{$('bringerr').hidden=!t;$('bringerr').textContent=t||''};
+/* A page inside Claude cannot save files for other people, so there it copies the text. */
+const give=async(name,text,b)=>{if(BOXED)return copy(text,b);const a=document.createElement('a'),u=URL.createObjectURL(new Blob(['\ufeff'+text],{type:'text/csv'}));a.href=u;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),5000);say(name+' saved')};
+$('soft').innerHTML=Object.entries(SOFT).map(([k,v])=>`<option value="${k}">${esc(v[0])}</option>`).join('');
+const soft=()=>{const v=SOFT[$('soft').value];$('softsteps').innerHTML=v[1].map(x=>`<li>${esc(x)}</li>`).join('');$('softnote').textContent=v[2]?'Steps from '+v[2]+'. Menus can change. This is easiest on a computer.':'';$('starter').hidden=$('soft').value!=='sheet';$('starter').textContent=BOXED?'Copy the headings':'Get the starter sheet'};
+$('soft').addEventListener('change',()=>{if($('soft').value==='paper')return way('type');soft()});soft();
+const way=w=>{err();for(const b of document.querySelectorAll('[data-way]'))b.setAttribute('aria-pressed',b.dataset.way===w);for(const x of['file','paste','type'])$('w-'+x).hidden=x!==w;if(w==='type'&&!$('people').children.length)person()};
+document.querySelector('.ways').addEventListener('click',e=>{const b=e.target.closest('[data-way]');if(b)way(b.dataset.way)});
+const show=w=>{const on=!!S.name&&R.map.total>-1;$('tadd').hidden=!on;$('tgo').textContent=on?'Replace my list with these':'Use this list';$('tgo').className=on?'quiet':'main';$('pgo').textContent=on?'Replace my list with these rows':'Read these rows';document.body.classList.add('bringing');$('bringx').hidden=!S.name;if(w)way(w);$('bring').scrollIntoView({block:'start'});$('bringh').focus({preventScroll:true})};
+$('bringbtn').addEventListener('click',()=>show('paste'));$('addone').addEventListener('click',()=>{show('type');$('people').querySelector('input')?.focus({preventScroll:true})});$('helplink').addEventListener('click',e=>{e.preventDefault();show('file')});$('bringx').addEventListener('click',()=>{document.body.classList.remove('bringing');$('bringbtn').focus()});
+$('starter').addEventListener('click',e=>give('WonBack starter sheet.csv',csv(BOXED?[HEAD]:[HEAD,['Example Customer (delete this row)','','Heat pump','4200',new Date(today).toISOString().slice(0,10),'Sent']]),e.currentTarget));
+const send=async(text,name,typed)=>{err();const was=S;await load(new File([text],name,{type:'text/csv'}),typed);if(S===was)return err('We could not read those rows. Copy them again with the headings, or type them.');document.body.classList.remove('bringing');$('ptext').value=''};
+/* Rows copied without headings: name each column by what is in it. */
+const headless=rows=>{const h=C.findHeader(rows).map;if(h.total>-1)return rows;const w=Math.max(...rows.map(r=>r.length)),col=i=>rows.map(r=>(r[i]||'').trim()).filter(Boolean),most=(i,f)=>{const c=col(i);return c.length&&c.filter(f).length>=c.length*.6},head=Array(w).fill(''),put=(n,f)=>{for(let i=0;i<w;i++)if(!head[i]&&most(i,f))return head[i]=n};
+  put('Email',v=>/@.+\./.test(v));put('Phone',v=>/^\+?[\d\s().-]+$/.test(v)&&v.replace(/\D/g,'').length>8);put('Date sent',v=>/^\d{1,4}[\/.-]\d{1,2}([\/.-]\d{2,4})?$/.test(v)||/^\d{1,2}(st|nd|rd|th)?[ -][a-z]{3}/i.test(v)||/^[a-z]{3,9}\.? \d{1,2}/i.test(v));put('Amount',v=>/[$€£]/.test(v)&&C.money(v,'.')!==null);if(!head.includes('Amount')){for(let i=w-1;i>=0;i--)if(!head[i]&&most(i,v=>C.money(v,'.')!==null&&/\d{2}/.test(v))){head[i]='Amount';break}}put('Status',v=>v.length<30&&C.bucket(v)!=='unknown');put('Customer',v=>/\p{L}{2}/u.test(v));put('Job',v=>/\p{L}{2}/u.test(v));
+  return head.includes('Amount')?[head,...rows]:rows};
+const loose=t=>{t=t.replace(/(^|[^"\d])([$€£]\s?\d{1,3}(?:,\d{3})+(?:\.\d+)?)(?!["\d])/gm,(m,a,v)=>a+v.replace(/,/g,''));const l=t.split(/\r?\n/).filter(x=>x.trim());for(const re of[/ {2,}/g,/ [-–—] /g])if(l.every(x=>x.trim().search(re)>0))return l.map(x=>x.trim().replace(re,'\t')).join('\n');return t};
+$('pgo').addEventListener('click',()=>{const t=$('ptext').value;if(!t.trim())return err('Paste your rows in the box first.');let rows=C.parseCSV(t.includes('\t')?'sep=\t\n'+t:loose(t)).map(r=>r.map(c=>c.replace(/\s+/g,' ').trim()));rows=headless(rows.filter(r=>r.some(Boolean)));if(rows.length<2)return err('We need at least one row with a customer and an amount.');if(C.findHeader(rows).map.total<0)return err('We could not see which part is the amount. Copy the headings too, or put a column called Amount.');send(csv(rows),'Your pasted rows.csv')});
+let n=0;const person=()=>{n++;const d=document.createElement('fieldset');d.className='person';d.innerHTML=`<legend>Customer ${$('people').children.length+1}</legend>`+[['Customer','Name','text','name'],['Amount','Amount','text','off','decimal'],['Phone','Mobile','tel','off'],['Job','Job','text','off'],['Date sent','Date you sent it','date','off']].map(([f,l,t,,im])=>`<label>${l}<input data-f="${f}" type="${t}" autocomplete="off"${im?` inputmode="${im}"`:''} maxlength="80"></label>`).join('')+'<button class="link" type="button" data-drop>Remove</button>';$('people').append(d);return d};
+$('padd').addEventListener('click',()=>person().querySelector('input').focus());
+$('people').addEventListener('click',e=>{const b=e.target.closest('[data-drop]');if(!b)return;b.closest('fieldset').remove();if(!$('people').children.length)person();[...$('people').children].forEach((f,i)=>f.querySelector('legend').textContent='Customer '+(i+1))});
+const typed=sym=>{const out=[],get=(f,k)=>f.querySelector(`[data-f="${k}"]`).value.trim();for(const f of $('people').children){const v=HEAD.slice(0,5).map(k=>get(f,k));if(!v.some(Boolean))continue;const no=!v[0]?'Customer':!(C.money(v[3],C.moneyStyle([v[3]]))>0)?'Amount':'';if(no){err(no==='Amount'?v[3]?`Write one amount for ${v[0]}, such as 4200 or $4,200.`:`Add an amount for ${v[0]}.`:'One of your customers has no name.');f.querySelector(`[data-f="${no}"]`).focus();return null}if(sym&&/^[\d,. ]+$/.test(v[3]))v[3]='$'+v[3];out.push([...v,'Sent'])}if(!out.length){err('Add at least one customer with a name and an amount.');return null}err();return csv([HEAD,...out])};
+$('tgo').addEventListener('click',()=>{const t=typed(/-(AU|NZ|US|CA)$/.test(navigator.language));if(t){send(t,'Your typed list.csv',true);$('people').innerHTML=''}});
+/* New people join the list that is open, in its own columns. */
+$('tadd').addEventListener('click',()=>{const t=typed();if(!t)return;const old0=S,add=C.parseCSV(t).slice(1),i=R.headerIndex,head=[...S.rows[i]],map={...R.map},col=(f,n)=>{if(map[f]<0||map[f]===undefined){map[f]=head.length;head.push(n)}return map[f]},K=['client','phone','title','total','sent'],at=K.map((f,j)=>add.some(r=>r[j])?col(f,HEAD[j]):-1),open=R.quotes.find(q=>q.bucket==='open'),st=open?open.key==='(blank)'?'':open.key:'Sent';
+  const more=add.map(r=>{const o=Array(head.length).fill('');at.forEach((c,j)=>{if(c>-1)o[c]=r[j]});if(map.status>-1)o[map.status]=st;return o}),rows=S.rows.map((r,j)=>j===i?head:r);if(rows.length&&C.findHeader(rows).index===i)rows.push(...more);const was=S.sure||mem.ok.includes(shape());
+  S={...S,rows,map,ds:S.ds||(R.dateSlash?R.dateStyle:null),sheets:null,name:S.name,sure:was,added:true};const had=kept,before={S:old0,kept:had};if(kept)keep(true);made=!kept;$('people').innerHTML='';document.body.classList.remove('bringing');cur='';draw();toast(pl(add.length,'customer')+' added.'+(had&&!kept?' The list is now too big to keep on this device, so it is no longer saved here.':''),0,20000);swap=before;$('plan').scrollIntoView({block:'start'});$('planh').focus({preventScroll:true})});
+$('tsave').addEventListener('click',e=>{const t=typed();if(t)give('My open quotes.csv',t,e.currentTarget)});
+$('sample').addEventListener('click',()=>document.body.classList.remove('bringing'))}
 {const net=()=>$('priv').textContent=navigator.onLine===false?(self.XLSX?'You are offline. This page still works.':'You are offline. CSV files still work here.'):'Your file stays in this browser. No signup.';addEventListener('offline',net);addEventListener('online',net)}
-let undone=-1e3;$('toast').addEventListener('click',e=>{if(e.target.tagName!=='BUTTON'||e.timeStamp-undone<700)return;undone=e.timeStamp;mark('undo')});
+let undone=-1e3;$('toast').addEventListener('click',e=>{if(e.target.tagName!=='BUTTON'||e.timeStamp-undone<700)return;undone=e.timeStamp;if(swap){const o=swap;toast('');S=o.S;if(o.kept)keep(true);made=!kept&&hand();win=null;steps=[];cur='';if(saved)pull();$('biz').value=mem.biz;draw();return say('Your list is back')}mark('undo')});
 $('sure2').addEventListener('click',()=>{mark('sure');$('plan').scrollIntoView({block:'start'})});
 $('more').addEventListener('click',()=>{const n=shown;shown+=50;list();document.querySelectorAll('#t tbody tr')[n]?.querySelector('button')?.focus()});
-$('t').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const q0=R.list[+b.dataset.i],k=P.job(q0);if(!G.cards.some(q=>same(q,q0)))pins.add((G.due.find(q=>q.k===k)||G.due.find(q=>same(q,q0))||{k}).k);plan();const i=G.cards.findIndex(q=>same(q,q0));const h=$('today').querySelectorAll('h3')[i];(h||$('planh')).focus()});
+$('t').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.del){const q=R.list[+b.dataset.del],m=R.map,j=S.rows.findIndex((r,i)=>i>R.headerIndex&&(r[m.client]||'').trim()===q.client&&C.money(r[m.total]||'',C.moneyStyle([r[m.total]||'']))===q.total);if(j<0)return toast('This one is made of several rows. Fix it in your file and load it again.',1);const o={S,kept};S={...S,rows:S.rows.filter((r,i)=>i!==j)};if(kept)keep(true);cur='';draw();toast((q.client||'Quote')+' removed.',0,20000);swap=o;return}
+  const q0=R.list[+b.dataset.i],k=P.job(q0);if(!G.cards.some(q=>same(q,q0)))pins.add((G.due.find(q=>q.k===k)||G.due.find(q=>same(q,q0))||{k}).k);plan();const i=G.cards.findIndex(q=>same(q,q0));if(i>-1){cur=G.cards[i].k;showcur()}const h=$('today').querySelectorAll('h3')[i];(h||$('planh')).focus()});
 $('copyall').addEventListener('click',e=>{const one=s=>String(s).replace(/\s+/g,' ').replace(/^(?=[=+\-@])/,"'");copy((S.name?'':'SAMPLE DATA, MADE UP\n')+R.list.filter(q=>!P.stopped(q,log())).map(q=>one([q.client||'No name',q.title,fmt(q.total),age(q.age)].filter(Boolean).join(' | '))).join('\n'),e.currentTarget)});
-document.addEventListener('change',e=>{const t=e.target,id=t.id;if(t.tagName==='SELECT')win=null;if(t.dataset.f){const was=shape();S.map={...R.map,[t.dataset.f]:+t.value};S.sure=false;if(S.name){if(saved)pull();mem.ok=mem.ok.filter(v=>v!==was);mem.maps={...mem.maps,[headKey(R.head)]:S.map};save()}}else if(t.dataset.k!==undefined){S.buckets={...S.buckets,[t.dataset.k]:t.value};if(S.name){if(saved)pull();mem.st={...mem.st,[t.dataset.k]:t.value};save()}}else if(id==='ds')S.ds=t.value;else if(id==='sheet')S={...S,sheet:+t.value,rows:S.sheets[+t.value].rows,map:known(S.sheets[+t.value].rows),buckets:{...mem.st},ds:null,sure:false};else return;draw();$(id)?.focus()});
+document.addEventListener('change',e=>{const t=e.target,id=t.id;if(!t.closest('#checkband'))return;if(t.tagName==='SELECT')win=null;if(t.dataset.f){const was=shape();S.map={...R.map,[t.dataset.f]:+t.value};S.sure=false;if(S.name){if(saved)pull();mem.ok=mem.ok.filter(v=>v!==was);mem.maps={...mem.maps,[headKey(R.head)]:S.map};save()}}else if(t.dataset.k!==undefined){S.buckets={...S.buckets,[t.dataset.k]:t.value};if(S.name){if(saved)pull();mem.st={...mem.st,[t.dataset.k]:t.value};save()}}else if(id==='ds')S.ds=t.value;else if(id==='sheet')S={...S,sheet:+t.value,rows:S.sheets[+t.value].rows,map:known(S.sheets[+t.value].rows),buckets:{...mem.st},ds:null,sure:false};else return;if(kept)keep(true);draw();$(id)?.focus()});
 draw();
+/* A list he chose to keep opens by itself. */
+function opened(t){let k=null;try{k=JSON.parse(t||'null')}catch{}
+if(k&&Array.isArray(k.rows)&&k.rows.length>1&&k.rows.length<=1e5+1&&k.rows.every(r=>Array.isArray(r)&&r.every(c=>typeof c==='string'))&&typeof k.name==='string'&&k.name){const rows=k.rows,map={},w=Math.max(...rows.slice(0,50).map(r=>r.length));if(k.map&&typeof k.map==='object')for(const f in LAB)if(Number.isInteger(k.map[f])&&k.map[f]>=-1&&k.map[f]<w)map[f]=k.map[f];
+kept=true;made=false;win=null;steps=[];S={rows,sheets:null,sheet:0,noval:0,twice:0,other:0,name:k.name.slice(0,120),map:Object.keys(map).length?map:known(rows),buckets:{...mem.st},ds:['mdy','dmy'].includes(k.ds)?k.ds:null,sure:k.sure===true||/^Your typed/.test(k.name),added:k.added===true};$('biz').value=mem.biz;draw();return true}return false}
+/* A list that cannot be opened is deleted, so nothing private stays behind an unticked box. */
+try{const t=localStorage.getItem(LIST);if(t&&!opened(t))localStorage.removeItem(LIST)}catch{}
 /* Coming back with saved progress: never show sample money as if it were theirs. */
-{const n=Object.values(mem.log.jobs).reduce((a,e)=>a+e.sent,0),d=Object.keys(mem.log.stop).length;if(n||d){show(false);$('sample').hidden=false;$('sample').textContent='Show the sample';$('back').hidden=false;$('backtxt').textContent=`${n?pl(n,'message')+' saved in this browser. ':''}${d?'Your do-not-contact list is still on. ':''}Choose your quote file to continue. The last file you used works. Export a new one when you have new quotes or results. The file itself is never kept.`}}
+{const n=Object.values(mem.log.jobs).reduce((a,e)=>a+e.sent,0),d=Object.keys(mem.log.stop).length;if((n||d)&&!S.name){show(false);$('sample').hidden=false;$('sample').textContent='Show the sample';$('back').hidden=false;$('backtxt').textContent=`${n?pl(n,'message')+' saved in this browser. ':''}${d?'Your do-not-contact list is still on. ':''}Choose your quote file to continue. The last file you used works. Export a new one when you have new quotes or results. The file itself was not kept.`}}
 }
 </script>
 </body>
