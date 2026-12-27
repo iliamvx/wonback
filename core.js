@@ -434,6 +434,9 @@
         for (const q of g) if (q.bucket === 'open' && !q.sold && won.some(w => w.title.toLowerCase() === q.title.toLowerCase() && (w.sent === null || q.sent === null || w.sent >= q.sent))) { q.sold = true; out.soldJob.n++; out.soldJob.sum += q.total; }
         const o = g.filter(q => q.bucket === 'open' && !q.sold); if (o.length > 1) { out.unnumbered.n++; out.unnumbered.sum += o.reduce((a, q) => a + q.total, 0) - Math.min(...o.map(q => q.total)); }
       } }
+    /* Sent again under a new number: once one is won or lost, the older one for the same job is finished too. */
+    { const per = new Map(), k = q => q.client.toLowerCase() + '\u0001' + q.title.toLowerCase(); for (const q of out.quotes) if (q.num && q.client && q.title && /^(won|lost)$/.test(q.bucket)) per.set(k(q), Math.max(per.get(k(q)) ?? -Infinity, q.sent ?? Infinity));
+      for (const q of out.quotes) if (q.num && q.bucket === 'open' && !q.sold && per.has(k(q)) && per.get(k(q)) >= (q.sent ?? -Infinity)) { q.sold = true; out.soldJob.n++; out.soldJob.sum += q.total; } }
     for (const q of out.quotes) {
       const k = q.key.toLowerCase(), e = st.get(k) || { key: q.key, bucket: q.bucket, n: 0, sum: 0 };
       e.n++; e.sum += q.total; st.set(k, e);

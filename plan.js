@@ -45,10 +45,10 @@
     return (t.length ? t : all).sort().join(' ');
   }
   /* "+44 (0)7700 900123": the bracketed zero is only for calls inside the country. */
-  const phone = v => { for (const part of String(v ?? '').replace(/(\+\d{1,3}[\s.\-]*)\(0\)/g, '$1').split(/[\/,;]|\bor\b|\be?xt?\.?\s*\d+$/i)) { const s = part.replace(/\b(cell|home|work|mobile|mob|phone|ph|tel|[chwmp])\b[.:]?|[()]\s*(?=[()]|$)/gi, '').trim().replace(/\.0$/, ''), d = s.replace(/\D/g, ''); if (d.length >= 8 && d.length <= 15 && !/(\d)\1{6}$/.test(d) && !/^1?0?123456789?0?$/.test(d) && /^\+?[\d\s().\-]+$/.test(s)) return (s[0] === '+' ? '+' : '') + d; } return ''; };
+  const phone = v => { for (const part of String(v ?? '').replace(/[\u200b-\u200f\u202a-\u202e\u2060-\u2069\ufeff]|^\s*['’](?=[+\d])/g, '').replace(/(\+\d{1,3}[\s.\-]*)\(0\)/g, '$1').split(/[\/,;]|\bor\b|\be?xt?\.?\s*\d+$/i)) { const s = part.replace(/\b(cell|home|work|mobile|mob|phone|ph|tel|[chwmp])\b[.:]?|[()]\s*(?=[()]|$)/gi, '').trim().replace(/\.0$/, ''), d = s.replace(/\D/g, ''); if (d.length >= 8 && d.length <= 15 && !/(\d)\1{6}$/.test(d) && !/^1?0?123456789?0?$/.test(d) && /^\+?[\d\s().\-]+$/.test(s)) return (s[0] === '+' ? '+' : '') + d; } return ''; };
   const email = v => { const m = String(v ?? '').trim(); return /^[^\s@,;:?&]+@[^\s@,;:?&]+\.[a-z]{2,}$/i.test(m) && !/^(none|no-?e?mail|na|n\.a|test|unknown|no|no-?reply|do-?not-?reply|x+)@|@(none|no-?e?mail|test|example|unknown)\./i.test(m) ? m : ''; };
   const num = q => low(q.fam || q.num).replace(/^[^\d]+(?=\d)/, '').replace(/^0+(?=\d)/, '').replace(/\s+/g, '');
-  const job = q => hash('j' + (q.num ? num(q) + '|' + name(q.client) : name(q.client) + '|' + low(q.title) + '|' + (q.sent ?? '')));
+  const job = q => hash('j' + (q.num ? num(q) + '|' + name(q.client) : name(q.client) + '|' + low(q.title) + '|' + (q.sent ?? '') + (name(q.client) ? '' : '|' + (phone(q.phone).replace(/\D/g, '').slice(-8) || low(email(q.email))))));
   function ids(q) {
     const o = [], n = name(q.client), p = phone(q.phone).replace(/\D/g, ''), e = low(email(q.email));
     if (n) o.push(hash('n' + n)); if (p) o.push(hash('p' + p.slice(-8))); if (e) o.push(hash('e' + e));
@@ -73,6 +73,8 @@
     const g = { held: [], sold: [], due: [], wait: [], talk: [], done: [], stop: [], old: [], later: [], marked: [] }, used = new Map(), by = new Map(), state = new Map(), seen = new Set();
     for (const k in log.jobs) for (const i of log.jobs[k].ids) by.has(i) ? by.get(i).add(k) : by.set(i, new Set([k]));
     if (by.size) for (const q of quotes || list) { const k = job(q), b = state.get(k); state.set(k, b === 'open' || q.bucket === 'open' ? 'open' : q.bucket); }
+    /* Who bought, from the file or from the owner's own mark, and which job it was. */
+    const bought = new Map(), T = q => low(q.title); for (const q of quotes || list) { const e = log.jobs[job(q)]; if (q.bucket === 'won' || e && e.res === 'won') ids(q).forEach(i => bought.has(i) ? bought.get(i).push(q) : bought.set(i, [q])); }
     const people = Object.keys(log.jobs).filter(k => log.jobs[k].sent && log.jobs[k].last === today);
     const held = new Set(); for (const q of quotes || list) if (q.hold) ids(q).forEach(i => held.add(i));
     for (const q0 of list) {
@@ -85,6 +87,8 @@
       if (q.res === 'later' && e.until > today) { q.due = Math.round((e.until - today) / DAY); g.later.push(q); continue; }
       if (q.res === 'later') { q.res = ''; q.back = true; }
       if (q.res === 'replied') { g.talk.push(q); continue; }
+      const wins = I.flatMap(i => bought.get(i) || []).filter(w => job(w) !== k && Math.max(w.sent ?? Infinity, (log.jobs[job(w)] || {}).res === 'won' ? log.jobs[job(w)].at : 0) >= (q.sent ?? -Infinity)); q.bought = wins.length > 0;
+      if (wins.some(w => (log.jobs[job(w)] || {}).res === 'won' && T(w) === T(q))) { q.same = true; g.sold.push(q); continue; }
       const keys = new Set(); I.forEach(i => (by.get(i) || []).forEach(x => keys.add(x)));
       /* What happened after this quote was sent counts against it. Older history does not hide a new quote. */
       let last = -Infinity, count = 0, pause = 0, no = 0;
@@ -171,7 +175,7 @@
         w.every(x => /^(\p{Lu}[\p{L}'’.-]*,?|&|and|of|the|de|del|la|van|von|der|den|di|da|du|le|bin|al)$/u.test(x)) ? v : '';
     };
     if (q.first) { const f = fine(tidy(q.first)); if (f) return f; if (!BLANK.test(q.first)) return ''; }
-    const c = tidy(String(q.client || '')); if (/^cash\b/i.test(c)) return '';
+    let c = tidy(String(q.client || '')); if (/^(cash|(the )?(estate|office) of)\b/i.test(c)) return ''; if (c.length > 2 && c === c.toUpperCase() && FIRST.has(c.toLowerCase())) c = cap(c);
     const m = lastFirst(c); if (!m) return fine(c);
     return fine(/^(\p{Lu}{2,3}|\p{Lu}\.?)$/u.test(m[1]) ? m[0] : m[1].replace(/( \p{Lu}\.?)+$/u, ''));
   }
@@ -179,10 +183,10 @@
   const FIRST = new Set('aaron abby abdul abigail adam adrian ahmed aidan aisha alan albert alex alexander alexandra alexis alfred ali alice alicia alison allan allen allison alyssa amanda amber amelia amir amy ana andrea andrew andy angela angie anita ann anna anne annie anthony antonio april arthur ashley audrey barbara barry becky ben benjamin bernard beth betty beverly bill billy bob bobby bonnie brad bradley brandon brenda brendan brett brian bridget bruce bryan caitlin callum cameron carl carla carlos carol caroline carolyn catherine cathy chad charles charlie charlotte cheryl chris christian christina christine christopher cindy claire clare clive colin colleen connie connor corey courtney craig crystal curtis cynthia daisy dale damien dan dana daniel danielle danny darren dave david dawn dean deborah debbie debra declan denis denise dennis derek diana diane diego dominic don donald donna doris dorothy doug douglas duncan dylan ed eddie edward eileen elaine eleanor elena elizabeth ella ellen emily emma eric erica erin ethan eugene evan eve evelyn fatima felicity fiona frances francis frank fred gail gareth gary gavin geoff geoffrey george georgia gerald gerard gillian gina glen glenn gloria gordon grace graeme graham greg gregory guy hannah harold harry hassan hayley heather hector helen henry holly howard hugh ian imran irene isaac isabel isabella ivan jack jackie jacob jacqueline jake james jamie jan jane janet janice jared jasmine jason jay jean jeff jeffrey jen jenna jennifer jenny jeremy jerry jesse jessica jill jim jimmy joan joanna joanne jodie joe joel john johnny jon jonathan jordan jorge jose joseph josh joshua joy joyce juan judith judy julia julian julie june justin karen karl kate katherine kathleen kathryn kathy katie kay keith kelly ken kenneth kerry kevin kieran kim kirsty kristen kristin kyle lara larry laura lauren laurie lawrence leah lee len leo leon leonard leslie lewis liam linda lindsay lisa liz logan lorraine louis louise lucas lucy luis luke lynn madison malcolm marcus margaret maria marie marilyn mario marion mark martha martin marty mary mason mathew matt matthew maureen maurice max megan mei melanie melissa mia michael michelle miguel mike mitchell mohamed mohammed moira molly monica morgan nancy naomi natalie natasha nathan neil nicholas nick nicola nicole nigel noah noel nora norma norman oliver olivia omar oscar owen pablo pam pamela pat patricia patrick paul paula pauline pedro peggy penny pete peter phil philip phillip phyllis priya rachel ralph randy raymond rebecca reggie renee rhys ricardo richard rick ricky rita rob robert roberta robin rodney roger roland ron ronald rory rosa rose rosemary ross roy russell ruth ryan sally sam samantha samir samuel sandra sara sarah scott sean sebastian sergio shane shannon sharon shaun shawn sheila shelley shirley sid simon sofia sonia sophia sophie stacey stan stanley stella stephanie stephen steve steven stewart stuart sue susan suzanne sylvia tamara tania tanya tara ted teresa terry theresa thomas tim timothy tina todd tom tommy toni tony tracey tracy travis trevor trina troy tyler valerie vanessa vera vernon veronica vic vicki victor victoria vince vincent virginia vivian wade walter warren wayne wendy wes wesley will william yolanda yvonne zac zachary zoe'.split(' ')), PLACE = /^(church|chapel|school|college|motel|hotel|inn|park|parks|street|st|road|rd|avenue|ave|heights|hills?|house|homes?|lodge|court|farms?|gym|fitness|dental|medical|clinic|vets?|cafe|coffee|bakery|bar|grill|pub|foods?|kitchen|pizza|salon|spa|studios?|motors?|auto|tyres|tires|builders?|building|construction|properties|property|realty|estates?|apartments?|towers?|centre|center|group|bros|brothers|sons|holdings|partners|trust|council|club|hall|station|beach|bay|lake|creek|valley|county|city|town|village|office|warehouse|storage|print|legal|law|design|care|nursery|childcare|kindy|store|shop|market|trading|supplies|supply)$/i, settings = { first: true };
   const casual = h => { const w = h.split(' '); return settings.first && w.length > 1 && w.length < 4 && !/&|\band\b/i.test(h) && w[0].toLowerCase().split('-').every(x => FIRST.has(x)) && !w.slice(1).some(x => PLACE.test(x) || TRADE.test(x.replace(/\.$/, ''))) ? w[0] : h; };
   /* The owner's own words, kept with gaps where the name, job and business go. */
-  const fill = (t, q, biz) => { const h = casual(hello(q)), j = subject(q).replace(/^ \(|\)$/g, ''); return t.replace(/ ?\{name\}/g, m => h ? (m[0] === ' ' ? ' ' : '') + h : '').replace(/ ?\(\{job\}\)/g, () => j ? ' (' + j + ')' : '').replace(/\{job\}/g, () => j && !/^no\. /.test(j) ? j : 'job').replace(/\{business\}/g, () => String(biz || '').trim() || '[your business name]'); };
+  const fill = (t, q, biz) => { const h = casual(hello(q)), j = subject(q).replace(/^ \(|\)$/g, ''); return t.replace(/ ?\{name\}/g, m => h ? (m[0] === ' ' ? ' ' : '') + h : '').replace(/ ?\(\{job\}\)/g, () => j ? ' (' + j + ')' : '').replace(/\{job\}/g, () => j && !/^no\. /.test(j) ? j : 'job').replace(/\{business\}(\.?)/g, (m, d) => { const b = String(biz || '').trim() || '[your business name]'; return b + (/[.!?]$/.test(b) ? '' : d); }); };
   /* Turn words written for one person into words for everyone. Returns '' when something about that person is left in them. */
   const gaps = (t, q, biz) => { const h = casual(hello(q)), full = hello(q), one = full.split(' ')[0], j = subject(q).replace(/^ \(|\)$/g, ''), rx = v => v.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), L0 = '(?<![\\p{L}\\p{N}])', R0 = '(?![\\p{L}\\p{N}])', cut = (s, a, b, f = 'gu', pre = '', post = '') => a ? s.replace(new RegExp(pre + L0 + rx(a) + R0 + post, f), b) : s;
-    let s = cut(String(t), String(biz || '').trim(), '{business}'); s = cut(s, full, '{name}');
+    let s = cut(String(t), String(biz || '').trim(), '{business}'); if (/[.!?]$/.test(String(biz || '').trim())) s = s.replace(/\{business\}(?= \p{Lu}|\s*$)/gu, '{business}.'); s = cut(s, full, '{name}');
     /* A first name is a gap only where it is used as a name, so "Will you" stays as it is. */
     for (const n of new Set([h, one])) s = cut(s, n, '{name}', 'gu', '(?<=^\\s*|(?:hi|hello|hey|dear|morning|afternoon|evening|thanks|g[\'’]day)(?: there)? )').replace(new RegExp(L0 + rx(n || '\0') + '(?=\\s*[,.!?])', 'gu'), '{name}');
     if (/^will$/i.test(one)) s = s.replace(/^\{name\}(?= (you|we|it|this|that|the)\b)/, one);
@@ -210,10 +214,10 @@
   const STOP = 'If not, reply STOP and I won\'t message again.', LEAVE = 'If you don\'t want it any more, reply STOP and I won\'t message again.';
   function message(q, biz, word) {
     const hey = casual(hello(q)), n = q.own ?? q.n, b = String(biz || '').trim(), w = word || 'quote', x = subject(q), change = /\bchange|negotiat/i.test(q.key || '');
-    const hi = 'Hi' + (hey ? ' ' + hey : '') + ', it\'s ' + (b || '[your business name]') + (/\.$/.test(b) ? ' ' : '. ');
-    if (q.back && !n) return hi + `You said later was better for your ${w}${x}. Is now a good time to go ahead? ${LEAVE}`;
+    const hi = 'Hi' + (hey ? ' ' + hey : '') + ', it\'s ' + (b || '[your business name]') + (/[.!?]$/.test(b) ? ' ' : '. ');
+    if (q.back && !n) return hi + `You asked me to check back about your ${w}${x}. Is now a good time to go ahead? ${LEAVE}`;
     if (n >= 2) return hi + `This is my last message about your ${w}${x}. If you still want it, let me know. ${STOP}`;
-    if (n === 1) return hi + (change ? `Do you still want that change to your ${w}${x}? Tell me what you need and I'll update it. ${LEAVE}` : `Is anything holding up your ${w}${x}, like price or timing? ${LEAVE}`);
+    if (n === 1) return hi + (change ? `Do you still want that change to your ${w}${x}? Tell me what you need and I'll update it. ${LEAVE}` : `Is anything stopping you going ahead with your ${w}${x}, like price or timing? ${LEAVE}`);
     if (change) return hi + `About the change to your ${w}${x}: what would you like different? I'll update it for you. ${LEAVE}`;
     if (q.age === null || q.age > 30) return hi + `Do you still want the work we ${w === 'estimate' ? 'estimated' : 'quoted'}${x}? If yes, I'll check the price is current. ${STOP}`;
     return hi + `Any questions about the ${w} we sent you${x}? If you'd like to go ahead, let me know. ${LEAVE}`;
