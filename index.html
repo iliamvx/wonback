@@ -145,7 +145,7 @@ footer{min-height:460px;display:flex;align-items:center}footer .in{width:100%}fo
 /* Bring in your quotes. */
 .link{border:0;background:none;padding:8px 0;min-height:44px;color:var(--link);text-decoration:underline;text-underline-offset:3px;font-weight:600;border-radius:2px}
 #helpme a{display:inline-block;padding:12px 0;font-weight:600}.loaded #helpme{display:none}
-#bring{background:#0a1a26;border-block:1px solid var(--line)}.loaded:not(.bringing) #bring{display:none}
+#bring{background:#0a1a26;border-block:1px solid var(--line)}body:not(.bringing) #bring,body:not(.loaded) :is(#factband,#checkband,#tell,#listband){display:none}.loaded #turn,.bringing #turn{display:none}#turn{padding-top:0}#turn p{color:var(--soft);max-width:31em;margin:12px 0 20px}#turn .row{gap:12px}
 .bringhead{display:flex;justify-content:space-between;align-items:center;gap:16px}
 .ways{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:22px 0 26px}.ways button{flex-direction:column;align-items:flex-start;text-align:left;border:1px solid var(--line);background:var(--panel);padding:16px 18px;gap:2px}
 .ways b{font-size:19px}.ways span{font-weight:400;color:var(--soft);font-size:15px}.ways [aria-pressed=true]{border:2px solid var(--pad);padding:15px 17px}.ways [aria-pressed=true] b{color:var(--pad)}
@@ -181,7 +181,7 @@ footer{min-height:460px;display:flex;align-items:center}footer .in{width:100%}fo
 .to a{color:var(--ink);display:inline-block;padding:10px 0;margin:-10px 0}.edit{flex-wrap:wrap}
 @media(max-width:859px){.loaded #plan .pic{display:none}.loaded #plan{padding-top:28px!important}}
 @media(min-width:860px){.checking #toast{bottom:84px}}#keepbox{color-scheme:light}#tomsg{display:none;background:var(--ink);border-color:var(--ink);color:#fff;margin-top:16px;min-height:50px}
-@media(max-width:859px){.loaded #tomsg:not([hidden]){display:flex}.loaded .safe,.loaded #priv{display:none}.loaded .top{padding-bottom:28px}.loaded .helps{margin:0}#msg{margin-top:0}.loaded #pick{min-height:44px;font-size:16px;padding:8px 14px}.acts .quiet{padding:8px 14px}}
+@media(max-width:859px){#tomsg:not([hidden]){display:flex}.loaded .safe,.loaded #priv{display:none}.loaded .top{padding-bottom:28px}.loaded .helps{margin:0}#msg{margin-top:0}.loaded #pick{min-height:44px;font-size:16px;padding:8px 14px}.acts .quiet{padding:8px 14px}}
 .peek{border:2px solid var(--ink);border-radius:4px;padding:14px 16px;margin:0 0 14px;max-width:36em}.peek p+p{margin-top:10px}.peek .main{min-height:50px}
 /* Photo of a list, and the guide. */
 .gh{font-size:22px;margin:26px 0 8px}.way>.gh:first-child{margin-top:0}.eg{background:var(--pad);color:var(--ink);border-radius:4px;padding:6px 16px;margin:14px 0 10px}.eg table{width:100%;border-collapse:collapse}.eg th,.eg td{text-align:left;padding:9px 10px 9px 0;border:0;border-bottom:1px solid #14202a40;font-size:16px;vertical-align:top;color:var(--ink);background:none;position:static}.eg tr:last-child>*{border-bottom:0}.eg thead th{font-size:14px}.eg td,.eg th{overflow-wrap:normal}.none{border-block:1px solid var(--line);padding:4px 0 18px;margin:24px 0}
@@ -255,6 +255,7 @@ button,.btn{text-align:center}.ways button{text-align:left}
 #tellpick{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0}#tellpick button{border-color:var(--ink)}#tellpick [aria-pressed=true]{background:var(--ink);color:#fff}
 #tell label{display:block;font-weight:600;margin-bottom:6px}#tell textarea{display:block;width:100%;max-width:40em;font:inherit;padding:10px;background:#fff;color:var(--ink);border:2px solid var(--ink);border-radius:4px}#tell .main{background:var(--ink);border-color:var(--ink);color:#fff}#tell .row{margin-top:14px}#tellout{margin-top:14px}#tellnext{margin-top:12px;font-weight:600}#tell :focus-visible{outline-color:var(--ink)}
 .checking #tell,.bringing #tell{display:none}
+body:not(.loaded) .biz{display:grid;grid-template-columns:1fr auto;gap:8px;padding:14px 16px;margin-bottom:18px}body:not(.loaded) .biz :is(label,#bizhint){grid-column:1/-1;margin:0}body:not(.loaded) .biz label{font-size:19px}body:not(.loaded) .biz #biz{margin:0;min-width:0;width:100%}body:not(.loaded) .biz #bizok{margin:0;width:auto;padding-inline:16px}
 </style>
 </head>
 <body>
@@ -282,7 +283,7 @@ button,.btn{text-align:center}.ways button{text-align:left}
 </div></header>
 
 <section class="band" id="bring" aria-labelledby="bringh"><div class="in">
-<div class="bringhead"><h2 id="bringh" tabindex="-1">Bring in your quotes</h2><button class="quiet" id="bringx" hidden>Close</button></div>
+<div class="bringhead"><h2 id="bringh" tabindex="-1">Bring in your quotes</h2><button class="quiet" id="bringx">Close</button></div>
 <div class="ways" role="group" aria-label="How to bring in your quotes"><button data-way="file" aria-pressed="true"><b>From a file</b><span>Exported from your software</span></button><button data-way="photo" aria-pressed="false"><b>Photo</b><span>Of a screen or printed list</span></button><button data-way="paste" aria-pressed="false"><b>Paste</b><span>Copied from a spreadsheet</span></button><button data-way="type" aria-pressed="false"><b>Type</b><span>From paper or memory</span></button></div>
 <div class="way" id="w-file">
 <h3 class="gh">What your list should look like</h3>
@@ -340,6 +341,7 @@ button,.btn{text-align:center}.ways button{text-align:left}
 <details id="keepd"><summary>Saved progress and backup</summary><div id="keep"></div>
 <div id="backbox" hidden><label for="backtext" id="backlab"></label><textarea id="backtext" rows="4" autocomplete="off" spellcheck="false"></textarea><div class="row"><button class="main" id="backgo" data-a="backgo">Restore it</button><button class="quiet" data-a="backx">Close</button></div></div></details>
 </div></section>
+<section class="band" id="turn" aria-labelledby="turnh"><div class="in"><h2 id="turnh">Now see your own number</h2><p>That was made-up data. Two quotes from memory are enough to start, and nothing you type is uploaded.</p><div class="row"><button class="main" id="turntype">Type my quotes</button><button class="quiet" id="turnfile">I have a file or a photo</button></div></div></section>
 <section class="band" id="factband"><div class="pic p-gauges" aria-hidden="true"></div><div class="in facts">
 <div><p class="num" id="wr"></p><p id="wrt"></p></div>
 <div><p class="num" id="wm"></p><p id="wmt"></p></div>
@@ -432,7 +434,7 @@ function draw(){
   if(S.name&&!/^Your typed/.test(S.name)){const b={};for(const x of R.statuses){const k=x.key.toLowerCase(),v=mem.st[code(k)];if(v&&!Object.prototype.hasOwnProperty.call(S.buckets,k))b[k]=v}if(Object.keys(b).length){S.buckets={...S.buckets,...b};R=read()}}
   const k=R.skipped,o=R.open,m=[],big=Infinity,mid=o.n?o.sum/o.n:1,w=new Map(),note=(v,t)=>{w.set(t,v);m.push(t)};
   document.body.classList.toggle('loaded',!!S.name);$('pick').textContent=S.name?'Load another file':'Choose your file';
-  $('src').textContent=S.name?made||/^Your (typed|pasted)/.test(S.name)?S.name.replace(/\.csv$/,''):S.name:'Sample data, made up';$('tomsg').hidden=!S.name||!R.quotes.length;$('sample').hidden=!S.name;$('back').hidden=true;
+  $('src').textContent=S.name?made||/^Your (typed|pasted)/.test(S.name)?S.name.replace(/\.csv$/,''):S.name:'Sample data, made up';$('tomsg').hidden=!R.quotes.length;$('tomsg').textContent=S.name?'See who to message':'See a ready message';document.querySelector('.biz label').textContent=S.name?'Type your business name first':'See it with your business name';$('bizhint').textContent=S.name?'It goes in every message, so people know who is writing.':'Type it and watch the message change.';$('bizok').textContent=S.name?'Use this name':'Try it';$('sample').hidden=!S.name;$('back').hidden=true;
   $('sum').textContent=fmt(o.sum);$('sum').classList.toggle('long',$('sum').textContent.length>8);
   $('sumtxt').textContent=o.n?'in '+pl(o.n,R.word)+' still open in '+(S.name?hand()?'your list':'your file':'this sample')+(R.openHigh?`. Up to ${fmt(o.sum+R.openHigh)} if customers pick the larger options.`:'')+(R.agreed.n?`. Includes ${fmt(R.agreed.sum)} that another column or note says is sold or lost.`:''):'No open quotes found';base=$('sumtxt').textContent;
   keepsay();
@@ -721,8 +723,8 @@ const soft=()=>{const v=SOFT[$('soft').value];$('softsteps').innerHTML=v[1].map(
 $('soft').addEventListener('change',()=>{if($('soft').value==='paper')return way('type');soft()});soft();
 const way=w=>{err();for(const b of document.querySelectorAll('[data-way]'))b.setAttribute('aria-pressed',b.dataset.way===w);for(const x of['file','photo','paste','type'])$('w-'+x).hidden=x!==w;if(w==='type'&&!$('people').children.length)person()};
 document.querySelector('.ways').addEventListener('click',e=>{const b=e.target.closest('[data-way]');if(b)way(b.dataset.way)});
-let EDIT=null,ADDING=false;const show=w=>{const on=!!S.name&&R.map.total>-1;if(EDIT){EDIT=null;$('people').innerHTML=''}$('tadd').hidden=!on;$('tadd').textContent='Add to my list';$('tgo').hidden=false;$('typekeepbox').hidden=!saved||kept;$('tgo').textContent=on?'Replace my list with these':'Use this list';$('tgo').className=on?'quiet':'main';$('pgo').textContent=on?'Replace my list with these rows':'Read these rows';document.body.classList.add('bringing');$('bringx').hidden=!S.name;if(w)way(w);$('bring').scrollIntoView({block:'start'});$('bringh').focus({preventScroll:true})};
-$('bringbtn').addEventListener('click',()=>show('paste'));$('onebtn').addEventListener('click',()=>{show('type');$('people').querySelector('input')?.focus({preventScroll:true})});$('addone').addEventListener('click',()=>{show('type');$('people').querySelector('input')?.focus({preventScroll:true})});$('helplink').addEventListener('click',e=>{e.preventDefault();show('file')});$('bringx').addEventListener('click',()=>{document.body.classList.remove('bringing');$('bringbtn').focus()});
+let EDIT=null,ADDING=false;const show=w=>{const on=!!S.name&&R.map.total>-1;if(EDIT){EDIT=null;$('people').innerHTML=''}$('tadd').hidden=!on;$('tadd').textContent='Add to my list';$('tgo').hidden=false;$('typekeepbox').hidden=!saved||kept;$('tgo').textContent=on?'Replace my list with these':'Use this list';$('tgo').className=on?'quiet':'main';$('pgo').textContent=on?'Replace my list with these rows':'Read these rows';document.body.classList.add('bringing');$('bringx').hidden=false;if(w)way(w);$('bring').scrollIntoView({block:'start'});$('bringh').focus({preventScroll:true})};
+$('bringbtn').addEventListener('click',()=>show('paste'));$('turntype').addEventListener('click',()=>$('onebtn').click());$('turnfile').addEventListener('click',()=>show('file'));if(BOXED)$('turnfile').textContent='I have a file';$('onebtn').addEventListener('click',()=>{show('type');$('people').querySelector('input')?.focus({preventScroll:true})});$('addone').addEventListener('click',()=>{show('type');$('people').querySelector('input')?.focus({preventScroll:true})});$('helplink').addEventListener('click',e=>{e.preventDefault();show('file')});$('bringx').addEventListener('click',()=>{document.body.classList.remove('bringing');$('bringbtn').focus()});
 $('starter').addEventListener('click',e=>give('WonBack starter sheet.csv',csv(BOXED?[HEAD]:[HEAD,['Example Customer (delete this row)','','Heat pump','4200',new Date(today).toISOString().slice(0,10),'Sent']]),e.currentTarget));
 const send=async(text,name,typed)=>{err();const was=S;await load(new File([text],name,{type:'text/csv'}),typed);if(S===was)return err('We could not read those rows. Copy them again with the headings, or type them.');document.body.classList.remove('bringing');$('ptext').value=''};
 /* Rows copied without headings: name each column by what is in it. */
