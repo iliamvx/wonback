@@ -267,7 +267,7 @@ button,.btn{text-align:center}.ways button{text-align:left}
 <div class="acts"><input type="file" id="file" accept=".csv,.tsv,.txt,.xlsx,.xls,.numbers"><label class="btn main" for="file" id="pick">Choose your file</label><button id="bringbtn" class="quiet">Paste or type a list</button><button id="onebtn" class="link">No list? Type the quotes you remember</button><button id="sample" hidden>Back to the sample</button></div>
 <p id="helpme"><a href="#bring" id="helplink">Show me how to get my file</a></p>
 <p id="priv" role="status">Your file stays in this browser. No signup.</p>
-<p class="safe">Your file is read here and is not uploaded. GitHub hosts this page and can see that you opened it, not your list. Free early test by Ilia Movahedi, a student in Brisbane, Australia. If a number looks wrong, reply to the message that brought you here. Please do not send customer details.</p>
+<p class="safe">Your file is read here and is not uploaded. GitHub hosts this page and can see that you opened it, not your list. Free early test by Ilia Movahedi, a student in Brisbane, Australia. If a number looks wrong, email <a href="mailto:movahedi.1386sj@gmail.com?subject=WonBack">movahedi.1386sj@gmail.com</a>. Please do not send customer details.</p>
 </div>
 <div class="book" id="bookbox"><div class="sheet" aria-live="polite">
 <div class="holes" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
@@ -313,7 +313,7 @@ button,.btn{text-align:center}.ways button{text-align:left}
 <p class="row"><button class="main" id="tadd" hidden>Add to my list</button><button class="main" id="tgo">Use this list</button><button class="quiet" id="tsave">Save it as a file</button></p>
 <div id="typekeepbox"><label><input type="checkbox" id="typekeep" checked><span>Keep this list on this device</span></label><small>So it is here when you come back. Untick it on a shared phone or computer.</small></div></div>
 <p id="bringerr" class="hint" role="alert" hidden></p>
-<p class="fine wide">Your list is read on this device and is not uploaded. A direct link to Jobber, QuickBooks and the others is not built yet. If you want one, reply to the message that brought you here and say which.</p>
+<p class="fine wide">Your list is read on this device and is not uploaded. A direct link to Jobber, QuickBooks and the others is not built yet. If you want one, email <a href="mailto:movahedi.1386sj@gmail.com?subject=WonBack">movahedi.1386sj@gmail.com</a> and say which.</p>
 </div></section>
 
 <div id="msg" role="status" hidden></div>
@@ -366,7 +366,7 @@ button,.btn{text-align:center}.ways button{text-align:left}
 <div class="row"><button class="main" id="tellgo">Copy my answer</button><button id="tellpass">Copy the link for another owner</button></div>
 <p id="tellnext" role="status"></p><div id="tellout" hidden><label for="tellbox">Hold your finger on the text, then tap Copy:</label><textarea id="tellbox" rows="4" readonly></textarea></div>
 </div></div></section>
-<footer class="band"><div class="pic p-van" aria-hidden="true"></div><div class="in"><p>WonBack is an early test version. It counts what is in your file. It cannot know why a customer went quiet or whether the job is still available.</p><p>Read each message before you send it. Only message people who asked you for the quote, and stop when someone asks. When someone replies STOP, press "Do not contact" for them the same day. Rules on texts and emails differ by country, so check yours: how long after a quote you may write, at what hours, and what each message must say. In the US and Canada, commercial messages may also need your postal address.</p>
+<footer class="band"><div class="pic p-van" aria-hidden="true"></div><div class="in"><p>WonBack is an early test version. It counts what is in your file. It cannot know why a customer went quiet or whether the job is still available.</p><p>Questions, or something wrong? Email Ilia: <a href="mailto:movahedi.1386sj@gmail.com?subject=WonBack">movahedi.1386sj@gmail.com</a></p><p>Read each message before you send it. Only message people who asked you for the quote, and stop when someone asks. When someone replies STOP, press "Do not contact" for them the same day. Rules on texts and emails differ by country, so check yours: how long after a quote you may write, at what hours, and what each message must say. In the US and Canada, commercial messages may also need your postal address.</p>
 <p>Made by Ilia Movahedi, a student in Brisbane, Australia. Free, and it has not yet been tested by a real shop.</p></div></footer>
 
 <script src="core.js"></script>
@@ -789,7 +789,7 @@ draw();
 /* Feedback: only the words he picked. Nothing is sent from here and nothing from his list is included. */
 {const put=async(t,done)=>{$('tellout').hidden=true;$('tellnext').textContent='';try{await Promise.race([navigator.clipboard.writeText(t),new Promise((r,j)=>setTimeout(j,1500))])}catch{$('tellbox').value=t;$('tellout').hidden=false;$('tellbox').focus({preventScroll:true});$('tellbox').select();done='Not copied yet. Copy the text below first. '+done.replace('Now paste','Then paste')}$('tellnext').textContent=done},/* An older answer is still on the clipboard, so "Now paste it" is no longer true. */stale=()=>{$('tellnext').textContent='';$('tellout').hidden=true};$('telltext').addEventListener('input',stale);
 $('tellpick').addEventListener('click',e=>{const b=e.target.closest('button');if(b)b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')!=='true'),stale()});
-$('tellgo').addEventListener('click',()=>{const w=[...$('tellpick').querySelectorAll('[aria-pressed=true]')].map(b=>b.textContent),n=$('telltext').value.trim();if(!w.length&&!n){$('tellout').hidden=true;$('tellnext').textContent='Tap at least one answer first.';return}put('About WonBack:\n'+w.map(x=>'- '+x+'\n').join('')+(n?n+'\n':''),'Now paste it as a reply to the message that brought you here.')});
+$('tellgo').addEventListener('click',()=>{const w=[...$('tellpick').querySelectorAll('[aria-pressed=true]')].map(b=>b.textContent),n=$('telltext').value.trim();if(!w.length&&!n){$('tellout').hidden=true;$('tellnext').textContent='Tap at least one answer first.';return}put('About WonBack:\n'+w.map(x=>'- '+x+'\n').join('')+(n?n+'\n':''),'Now paste it into an email to movahedi.1386sj@gmail.com.')});
 $('tellpass').addEventListener('click',()=>put('https://iliamvx.github.io/wonback/','Now paste the link in a message to another owner.'))}
 /* A list he chose to keep opens by itself. */
 function opened(t){let k=null;try{k=JSON.parse(t||'null')}catch{}
