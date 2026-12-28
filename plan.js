@@ -74,7 +74,7 @@
   const nick = q => lone(q) && reach(q) ? hash('x' + lone(q)) : '', bare = q => lone(q) && !reach(q) ? hash('x' + lone(q)) : '';
   /* A stop is wide: a one-word name with less to go by than the one who asked is left alone too. */
   const halt = q => { const o = ids(q), l = lone(q), p = tails(q).length; if (l) { if (reach(q)) o.push(hash('n' + l)); if (!p) o.push(hash('x' + l)); else if (!email(q.email)) o.push(hash('w' + l)); } return o; };
-  const asks = q => [...ids(q), nick(q), nick(q) && !tails(q).length ? hash('w' + lone(q)) : ''].filter(Boolean);
+  const asks = q => [...ids(q), nick(q), bare(q), nick(q) && !tails(q).length ? hash('w' + lone(q)) : ''].filter(Boolean);
   /* An office number beside different people's own mobiles does not make them one customer. STOP still covers it. */
   let office = new Set();
   function shared(quotes) {
