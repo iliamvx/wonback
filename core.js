@@ -277,8 +277,8 @@
     /* "12-Nov" and "3/12" carry no year. The quote is in the past, so the latest such day is meant. */
     let noYear = 0;
     { const NUM = /^(\d{1,2})[\/\-](\d{1,2})$/, WORD = /^(\d{1,2}(st|nd|rd|th)?[ \-]?(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*|(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*[ \-]?\d{1,2}(st|nd|rd|th)?)\.?$/i, i = map.sent, bare = v => { v = norm(v); return NUM.test(v) || WORD.test(v); };
-      if (i > -1 && opts.today && cells(i).filter(bare).length >= cells(i).length * .6 && cells(i).some(bare)) {
-        const now = new Date(opts.today).getUTCFullYear(), nums = cells(i).filter(v => NUM.test(v)).map(v => v.replace(/-/g, '/') + '/2024'), st = opts.dateStyle || dateStyle(nums).style || opts.local || 'mdy';
+      if (i > -1 && opts.today && cells(i).filter(v => bare(v) || isDate(v)).length >= cells(i).length * .6 && cells(i).some(bare)) {
+        const now = new Date(opts.today).getUTCFullYear(), nums = cells(i).filter(v => NUM.test(v)).map(v => v.replace(/-/g, '/') + '/2024'), st = opts.dateStyle || dateStyle([...nums, ...cells(i).filter(v => !bare(v))]).style || opts.local || 'mdy';
         body.forEach((r, k) => { const v = norm(r[i]); if (!bare(v)) return;
           const full = y => NUM.test(v) ? v.replace(/-/g, '/') + '/' + y : v.replace(/\.$/, '').replace(/^(\d{1,2})(?:st|nd|rd|th)?[ -]*(?=(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec))/i, '$1 ').replace(/^([a-z]+)-?(?=\d)/i, '$1 ') + ' ' + y;
           const t = [now, now - 1].find(y => { const d = date(full(y), st); return d !== null && d <= opts.today + 864e5; });

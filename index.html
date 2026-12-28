@@ -201,6 +201,7 @@ button,.btn{text-align:center}.ways button{text-align:left}
 @media(max-width:480px){.stamped{gap:14px 12px}.stamped>div:first-child,.stamped>.quiet{grid-column:1/-1}.stamped .tally{grid-area:2/1}.stamped .inkbox{grid-area:2/2}.stamped .tally .num{font-size:clamp(28px,9vw,40px);overflow-wrap:normal}.stamped .ink{font-size:clamp(44px,13vw,54px)}}
 /* The customer who is up. The money is the headline, the words sit where a sent text would, and one button waits under the thumb.
    Yellow means money or "press this". Peach means the page needs an answer from you. */
+#keepnow{margin:10px 0 0}#keepnow .link{display:block;margin-top:2px}
 #prog{display:block;max-width:440px;scroll-margin-top:12px}#prog .pips{gap:5px;margin-bottom:8px}#prog .pips i{flex:1;width:auto;height:10px;border-radius:2px}#prog .pips .now{box-shadow:inset 0 0 0 2px var(--pad)}
 #today{gap:10px;grid-template-columns:minmax(0,1fr)}#today .card{order:2;scroll-margin-top:76px}#today .then{order:1;margin-top:18px;font-weight:600;color:var(--soft)}
 #today .card.open{order:0;display:grid;grid-template-columns:minmax(0,1fr);margin:6px 0 0;background:var(--panel);color:var(--text);border-radius:8px;box-shadow:none}
@@ -330,6 +331,7 @@ button,.btn{text-align:center}.ways button{text-align:left}
 <p id="pcnote" hidden>Copy the message, then paste it into your texting app. To text straight from your phone, open this page there and load your list there. Stay on one device.</p>
 <p class="hint" id="nosave" hidden>This browser blocked saving. Your progress and do-not-contact marks will be gone when you close the page. Use "Copy a backup" below before you leave.</p>
 <div id="prog" hidden></div>
+<p id="keepnow" hidden>Your list is not kept yet. If this page closes, you will have to load it again. <button class="link" id="keepnowbtn">Keep it on this device</button></p>
 <div id="today"></div>
 <button class="quiet" id="allcards" hidden>Show all of today's customers</button>
 <div id="talk"></div>
@@ -399,6 +401,12 @@ const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(mem));saved=true}cat
 try{localStorage.setItem(KEY+'-test','1');localStorage.removeItem(KEY+'-test')}catch{saved=false}
 pull();
 const log=()=>S.name?mem.log:demo;
+/* Outside North America the example is a local one, so nobody thinks this is for American shops only. */
+{let z='';try{z=Intl.DateTimeFormat().resolvedOptions().timeZone||''}catch{}const uk=z==='Europe/London',au=/^Australia\//.test(z);
+if(uk||au||z==='Pacific/Auckland'){const jobs=['Timber fence and gate','Reception repaint and floor','Deck and steps','Driveway repair','Cold room repair','Gutter replacement','Bathroom refit','Annual maintenance, 12 units','Garden lighting','Hot water system','Tap and sink repair'],tel=uk?['07700 900123','07700 900124','07700 900125']:au?['0491 570 156','0491 570 157','0491 570 158']:['021 000 0141','021 000 0140','021 000 0142'];
+SAMPLE.slice(1).forEach((r,i)=>{r[2]=jobs[i];if(r[6])r[6]=tel[i];if(uk)r[5]=r[5].replace('$','£')});
+const lead=document.querySelector('.lead');lead.textContent=lead.textContent.replace('Jobber, QuickBooks, Housecall Pro',uk?'Tradify, Xero, QuickBooks':'ServiceM8, Tradify, Xero');
+document.querySelectorAll('.eg td').forEach(t=>{if(!t.children.length)t.textContent=t.textContent==='(555) 010-0142'?tel[2]:t.textContent==='New AC unit'?'New fence':uk?t.textContent.replace('$','£'):t.textContent})}}
 let S={rows:SAMPLE,name:'',map:{},buckets:{},ds:null},R,shown=10,G,G0=false;
 const LAB={client:'Customer',total:'Amount',sent:'Date sent',status:'Status',cur:'Currency',num:'Quote number',title:'Job',phone:'Phone',email:'Email'};
 const B={open:'Still open',won:'Won',lost:'Lost',skip:'Leave out',unknown:'Not sure, left out'};
@@ -415,6 +423,7 @@ const biz=()=>$('biz').value.trim();
 const LIST='wonback-list-v1';let kept=false,made=false,swap=null;const hand=()=>/^Your (typed|pasted)/.test(S.name)||!!S.added;
 const keep=on=>{try{if(on){const t=JSON.stringify({rows:S.rows,name:S.name,map:S.map,ds:S.ds,sure:!!S.sure,added:!!S.added});if(t.length>3e6)throw Error('big');localStorage.setItem(LIST,t);kept=true}else{localStorage.removeItem(LIST);kept=false}return true}catch{try{localStorage.removeItem(LIST)}catch{}kept=false;return false}};
 const keepsay=t=>{$('keepbox').hidden=!S.name||!saved;$('keeplist').checked=kept;$('keepnote').textContent=t||(kept?'The whole list, with names, phone numbers and notes, is saved in this browser. Untick to delete it.':made?S.added?'Not saved. The quotes you added will be gone when you close the page.':'Not saved. If you close the page you will have to '+(/typed/.test(S.name)?'type':'paste')+' it again.':'Off. You choose the file again each time.')};
+$('keepnowbtn').addEventListener('click',()=>{$('againbtn').click();if(kept)$('planh').focus({preventScroll:true})});
 $('againbtn').addEventListener('click',()=>{$('keeplist').checked=true;$('keeplist').dispatchEvent(new Event('change',{bubbles:true}));if(!kept)$('againkeep').textContent='This list is too big to keep here, or this browser blocked it. Save your file somewhere you can find it.';$('againkeep').tabIndex=-1;$('againkeep').focus({preventScroll:true})});
 $('keeplist').addEventListener('change',e=>{const on=e.target.checked,ok=keep(on);$('typekeep').checked=on;if(swap)swap.kept=on&&ok;made=!kept&&hand();keepsay(ok?'':'This list is too big to keep here, or this browser blocked it.');say(ok?(on?'List kept on this device':'List deleted from this device'):'Not kept');plan()});
 addEventListener('beforeunload',e=>{if(made&&!kept&&S.name||[...document.querySelectorAll('#people input')].some(i=>i.value.trim())||$('ptext').value.trim())e.preventDefault()});
@@ -476,7 +485,7 @@ let notes=[],base='';
 /* Several sheets could be the quotes, and only the owner knows which. */
 const tabsOf=()=>S.sheets?S.sheets.map((x,i)=>i).filter(i=>{if(i===S.sheet)return true;const m=C.findHeader(S.sheets[i].rows).map;return m.client>-1&&m.total>-1}):[];
 /* Excel drops the first 0 of a mobile. Put it back only where the length and the place make it certain. */
-const ZONE=(()=>{try{return Intl.DateTimeFormat().resolvedOptions().timeZone||''}catch{return''}})(),MOB=/^Australia\//.test(ZONE)?/^(0|\+?61)?4\d{8}$/:ZONE==='Europe/London'?/^(0|\+?44)?7\d{9}$/:ZONE==='Pacific/Auckland'?/^(0|\+?64)?2\d{7,9}$/:ZONE==='Europe/Dublin'?/^(0|\+?353)?8[35679]\d{7}$/:null,/* "07 3345 6789 / 0412 345 678": a text goes to the mobile, and to a person's own number before one that others share. */pick=v=>{const l=String(v??'').split(/[\/,;\n]|\bor\b/).map(x=>({p:P.phone(x),m:/\b(cell|mob|mobile|[cm])\b/i.test(x)})).filter(x=>x.p);if(l.length<2)return P.phone(v);const mob=x=>MOB?MOB.test(x.p):x.m,own=x=>!P.common(x.p);return(l.find(x=>mob(x)&&own(x))||l.find(mob)||l.find(own)||l[0]).p},dial=v=>{const p=pick(v);return/^Australia\//.test(ZONE)&&/^4\d{8}$/.test(p)||ZONE==='Europe/London'&&/^7\d{9}$/.test(p)||ZONE==='Pacific/Auckland'&&/^2\d{7,9}$/.test(p)||ZONE==='Europe/Dublin'&&/^8[35679]\d{7}$/.test(p)?'0'+p:/^(61[2-478]\d{8}|44[1-37]\d{9}|353[1-9]\d{8})$/.test(p)||ZONE==='Pacific/Auckland'&&/^64[2-9]\d{7,9}$/.test(p)?'+'+p:p};
+const ZONE=(()=>{try{return Intl.DateTimeFormat().resolvedOptions().timeZone||''}catch{return''}})(),MOB=/^Australia\//.test(ZONE)?/^(0|\+?61)?4\d{8}$/:ZONE==='Europe/London'?/^(0|\+?44)?7\d{9}$/:ZONE==='Pacific/Auckland'?/^(0|\+?64)?2\d{7,9}$/:ZONE==='Europe/Dublin'?/^(0|\+?353)?8[35679]\d{7}$/:null,/* "07 3345 6789 / 0412 345 678": a text goes to the mobile, and to a person's own number before one that others share. */pick=v=>{const l=String(v??'').split(/[\/,;\n]|\bor\b/).map(x=>({p:P.phone(x),m:/\b(cell|mob|mobile|[cm])\b/i.test(x)})).filter(x=>x.p);if(l.length<2)return P.phone(v);const mob=x=>MOB?MOB.test(x.p):x.m,own=x=>!P.common(x.p);return(l.find(x=>mob(x)&&own(x))||l.find(mob)||l.find(own)||l[0]).p},dial=v=>{const p=pick(v);return/^Australia\//.test(ZONE)&&/^[23478]\d{8}$/.test(p)||ZONE==='Europe/London'&&/^[127]\d{9}$/.test(p)||ZONE==='Pacific/Auckland'&&/^(2\d{7,9}|[34679]\d{7})$/.test(p)||ZONE==='Europe/Dublin'&&/^8[35679]\d{7}$/.test(p)?'0'+p:/^(61[2-478]\d{8}|44[1-37]\d{9}|353[1-9]\d{8})$/.test(p)||ZONE==='Pacific/Auckland'&&/^64[2-9]\d{7,9}$/.test(p)?'+'+p:p};
 /* A text to a landline does not arrive, so the card says so. Only where the number itself makes it certain. */
 const LAND=/^Australia\//.test(ZONE)?/^(0|\+?61)?[2378]\d{8}$/:ZONE==='Europe/London'?/^(0|\+?44)?[12]\d{8,9}$/:null;
 /* When dates can be read two ways, follow where the owner is. */
@@ -518,7 +527,7 @@ function tally(m){const out=m.map(q=>q.k+'|'+q.total),l=R.list.filter(q=>{const 
   if($('yours').textContent)$('yours').textContent=$('yours').textContent.replace(/\. (Your file still says open|Still counted in the total above)\.$/,'. Taken out of the total above.');
   if(!R.won.n&&!R.lost.n){$('wr').parentNode.hidden=true;$('wm').parentNode.hidden=!w.length;$('wm').textContent=fmt(sum(w));$('wmt').textContent='marked won by you in this list'}slide()}
 const bars=(a,top)=>$('ages').innerHTML=a.filter(x=>x.n||x.label!=='No usable date').map(x=>`<div><span>${x.label}</span><b style="width:${x.sum/top*100}%"></b><span>${esc(fmt(x.sum))}</span></div>`).join('');
-function again(){const on=!!S.name&&!!biz()&&!document.body.classList.contains('checking');$('again').hidden=!on;if(!on)return;$('againbtn').hidden=kept||!saved;$('againkeep').textContent=kept?'Your list is kept on this device, so it opens by itself next time.'+(ios?' Safari may delete it if you do not open this page for a week.':''):saved?'Your list is not kept yet. Keep it, or you will have to bring it in again.':'This browser cannot keep your list, so have it ready next time.';$('againcal').hidden=$('againgoo').hidden=BOXED;$('again').lastElementChild.hidden=BOXED}
+function again(){$('keepnow').hidden=!S.name||kept||!saved||!(G&&G.sentToday);const on=!!S.name&&!!biz()&&!document.body.classList.contains('checking');$('again').hidden=!on;if(!on)return;$('againbtn').hidden=kept||!saved;$('againkeep').textContent=kept?'Your list is kept on this device, so it opens by itself next time.'+(ios?' Safari may delete it if you do not open this page for a week.':''):saved?'Your list is not kept yet. Keep it, or you will have to bring it in again.':'This browser cannot keep your list, so have it ready next time.';$('againcal').hidden=$('againgoo').hidden=BOXED;$('again').lastElementChild.hidden=BOXED}
 function plan(){plan0();again()}
 function plan0(){
   const L=log();/* Without a status, some of these people may have bought or said no. The owner says first that all are open. */
