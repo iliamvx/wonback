@@ -75,7 +75,7 @@ select,.biz input{background:var(--panel);color:var(--text);border:1px solid var
 .facts{display:grid;gap:26px}.facts>div{max-width:min(44%,460px)}.facts .num{font-size:clamp(46px,6vw,76px);color:var(--pad);overflow-wrap:anywhere}.facts p:last-child{color:var(--soft)}
 #pct{width:100%;accent-color:var(--pad);display:block}
 /* Every quote. */
-#listband{padding-top:clamp(56px,7vw,96px)}.listhead{display:flex;flex-direction:column;align-items:flex-start;gap:18px;margin-bottom:34px}.listhead p:not(.demo){color:var(--soft);max-width:31em}
+#listband{padding-top:clamp(56px,7vw,96px)}.listhead{display:flex;flex-direction:column;align-items:flex-start;gap:18px;margin-bottom:34px}.listhead p:not(.live){color:var(--soft);max-width:31em}
 #t{width:100%;border-collapse:collapse;background:#0b1822;border-radius:3px}th{text-align:left;font-weight:600;color:var(--soft);font-size:15px;padding:14px 12px;border-bottom:2px solid var(--line)}
 td{padding:12px;border-bottom:1px solid var(--line);vertical-align:middle;overflow-wrap:anywhere}td.amt{font-size:24px;font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--pad)}td small{display:block;color:var(--soft);font-size:15px}td button{border-width:1px;border-color:var(--ctl);padding:6px 14px}
 .age{display:inline-flex;align-items:center;gap:10px}.age i{flex:none;width:15px;height:20px;background:var(--p,var(--fresh));clip-path:polygon(0 0,70% 0,100% 25%,100% 100%,0 100%)}
@@ -256,6 +256,8 @@ button,.btn{text-align:center}.ways button{text-align:left}
 #tell label{display:block;font-weight:600;margin-bottom:6px}#tell textarea{display:block;width:100%;max-width:40em;font:inherit;padding:10px;background:#fff;color:var(--ink);border:2px solid var(--ink);border-radius:4px}#tell .main{background:var(--ink);border-color:var(--ink);color:#fff}#tell .row{margin-top:14px}#tellout{margin-top:14px}#tellnext{margin-top:12px;font-weight:600}#tell :focus-visible{outline-color:var(--ink)}
 .checking #tell,.bringing #tell{display:none}
 body:not(.loaded) .biz{display:grid;grid-template-columns:1fr auto;gap:8px;padding:14px 16px;margin-bottom:18px}body:not(.loaded) .biz :is(label,#bizhint){grid-column:1/-1;margin:0}body:not(.loaded) .biz label{font-size:19px}body:not(.loaded) .biz #biz{margin:0;min-width:0;width:100%}body:not(.loaded) .biz #bizok{margin:0;width:auto;padding-inline:16px}
+/* The sample is one example to look at, with nothing to fill in or press. */
+body:not(.loaded):not(.live) :is(.biz,#signed,#pcnote,#prog,#allcards,#talk,#marked,#keepd,.card:not(.open),.no,.dock,.opt,.edit){display:none!important}body:not(.loaded):not(.live) .open>.who{grid-template-columns:minmax(0,1fr) auto!important}body:not(.loaded):not(.live) #today .open>.who>:is(h3,small){grid-column:1}body:not(.loaded):not(.live) .open .bubble{margin-bottom:20px!important}body:not(.loaded):not(.live) #today .open .pickme{pointer-events:none}body:not(.loaded):not(.live) #turn{padding-top:8px}
 /* Until the page knows who is writing, he sees only who to message. */
 .loaded #today .card:has(.first) .body{display:none}.loaded #today .card.open:has(.first)>.who{border-radius:8px}
 /* His own list: the total, then the people. Everything else waits behind one button. */
@@ -355,7 +357,7 @@ body.loaded:not(.all):not(.checking) :is(#factband,#listband,#checkband),body:no
 <details id="keepd"><summary>Saved progress and backup</summary><div id="keep"></div>
 <div id="backbox" hidden><label for="backtext" id="backlab"></label><textarea id="backtext" rows="4" autocomplete="off" spellcheck="false"></textarea><div class="row"><button class="main" id="backgo" data-a="backgo">Restore it</button><button class="quiet" data-a="backx">Close</button></div></div></details>
 </div></section>
-<section class="band" id="turn" aria-labelledby="turnh"><div class="in"><h2 id="turnh">Now see your own number</h2><p>That was made-up data. Two quotes from memory are enough to start, and nothing you type is uploaded.</p><div class="row"><button class="main" id="turntype">Type my quotes</button><button class="quiet" id="turnfile">I have a file or a photo</button></div></div></section>
+<section class="band" id="turn" aria-labelledby="turnh"><div class="in"><h2 id="turnh">Now do it with your quotes</h2><p>Two quotes from memory are enough to start. Nothing you type is uploaded.</p><div class="row"><button class="main" id="turntype">Type my quotes</button><button class="quiet" id="turnfile">I have a file or a photo</button></div></div></section>
 <section class="band" id="allband"><div class="in"><button class="quiet" id="seeall" aria-expanded="false">See all my quotes</button></div></section>
 <section class="band" id="factband"><div class="pic p-gauges" aria-hidden="true"></div><div class="in facts">
 <div><p class="num" id="wr"></p><p id="wrt"></p></div>
@@ -568,9 +570,11 @@ function plan0(){
   $('bizhint').hidden=named||!cards.length;$('nosave').hidden=!S.name||saved||unsure;if(BOXED)$('pcnote').textContent='This page cannot send texts. 1. Copy the number and paste it into a new text. 2. Come back, copy the message, paste it there and press send. Already have them in your contacts? Skip step 1.';$('pcnote').hidden=!(PC||BOXED)||!cards.length||!named;
   /* The copy box may sit inside a card that is about to be redrawn. */
   $('listband').querySelector('.in').append($('manual'));$('manual').hidden=true;
-  if(!cards.some(q=>q.k===cur)){cur=cards[0]?.k||'';editing=''}
+  if(!cards.some(q=>q.k===cur)){cur=((!S.name&&!document.body.classList.contains('live')&&cards.find(q=>q.client==='Dana Whitlock'))||cards[0])?.k||'';editing=''}
   {const n=G.sentToday,all=n+cards.length;$('prog').hidden=unsure||!n;$('prog').classList.remove('step');$('prog').innerHTML=`<span class="pips" aria-hidden="true">${Array.from({length:all},(_,i)=>`<i${i<n?' class="on"':i===n?' class="now"':''}></i>`).join('')}</span><span>${n?`${n} of ${all} sent today`:''}</span>`}
-  $('today').innerHTML=cards.map((q,i)=>{const m=words(q),hi=(m.match(/^Hi ([^,\n]{1,16}),/)||[])[1]||'',{t,e,sms,mail}=links(q),off=named?'':' disabled',live=named&&!!S.name,open=q.k===cur,as=asked.has(q.k),nm=q.client||'this customer',ed=editing===q.k,step=did.get(q.k)||'',k=` data-k="${q.k}"`,
+  if(!S.name&&!document.body.classList.contains('live')){$('planh').textContent='This is what you send';$('plansub').textContent='One example, with a made-up customer. You get a message like this for each of your own customers.'}
+  else if(S.name&&!named&&cards.length&&!unsure){const s=words(cards[0]).split('[your business name]');if(s.length>1&&s[0].length<40)$('bizhint').textContent=`Your first message starts: "${s[0].trim()} ..."`}
+  $('today').innerHTML=cards.map((q,i)=>{const m=S.name||named?words(q):words(q).replace('[your business name]','Smith & Son'),hi=(m.match(/^Hi ([^,\n]{1,16}),/)||[])[1]||'',{t,e,sms,mail}=links(q),off=named?'':' disabled',live=named&&!!S.name,open=q.k===cur,as=asked.has(q.k),nm=q.client||'this customer',ed=editing===q.k,step=did.get(q.k)||'',k=` data-k="${q.k}"`,
       lead=(c,h)=>h.replace('class="?"',`class="${c?'main':'quiet'}"`),
       copyb=l=>`<button class="?" data-a="copy"${k}${off} aria-label="${esc('Copy the message for '+nm)}">${l}</button>`,
       numb=t||e?`<button class="?" data-a="num"${k} data-v="${esc(t||e)}"${live?'':' disabled'} aria-label="${esc((t?'Copy the number of ':'Copy the email of ')+nm)}">Copy ${t?'number':'email'}</button>`:'',
