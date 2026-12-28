@@ -86,7 +86,8 @@
   /* Headings shops use in their own sheets that hold no word for money: "Quote ex GST", "Quote £", "Gross", "Net". */
   const PLAIN = /^((quote|estimate|proposal|job) )?\(?(ex(cl\w*)?\.?|before) ?(tax|gst|vat|hst)\)?$|^((quote|estimate|total|price|proposal|bid) ?)?\(?[£$€]\)?$|^(gross|sum)$|^net$/i, INC = /^((quote|estimate|proposal|job) )?\(?(inc(l\w*)?\.?|with) ?(tax|gst|vat|hst)\)?$/i;
   const FIELDS = {
-    phone: [/^(client|cust(omer)?|homeowner|contact|name|job contact).*(mobile|cell|phone|tel)/i, /^(mobile|cell)( ?phone)?( ?(no\.?|number|#))?$/i, /mobile|\bmob\b|\bcell\b/i, /phone|^tel/i, /^contact ?(#|no\.?|numbers?)$/i],
+    /* A text needs the mobile, so "Customer Mobile" and "Mobile" go before "Customer Phone". */
+    phone: [/^(client|cust(omer)?|homeowner|contact)('?s)? (mobile|mob|cell)\b/i, /^(mobile|cell)( ?phone)?( ?(no\.?|number|#))?$/i, /^(client|cust(omer)?|homeowner|contact|name|job contact).*(mobile|cell|phone|tel)/i, /mobile|\bmob\b|\bcell\b/i, /phone|^tel/i, /^contact ?(#|no\.?|numbers?)$/i],
     email: [/^(client|cust(omer)?|homeowner|contact|name).*e-?mail/i, /^e-?mail( address)?$/i, /e-?mail/i],
     cur: [/^(currency|ccy)( code)?$/i],
     status: [/^option status$/i, /^(quote |estimate )?outcome$/i, /^approval status$/i, /^(quote |estimate )?status$/i, /^(pipeline |sales |deal |quote |estimate |opportunity |lead |job )?stage$/i, /outcome/i, /^(?!.*(e-?mail|payment|invoice|work|sms|text|client|customer|contact)).*status/i, /^(?!.*(e-?mail|payment|invoice|sms|text|client|customer|contact)).*status/i, RESULT, /^where.{0,12}\b(at|up to)\??$|^(current )?(situation|progress|state of play)$/i],
