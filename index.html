@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; form-action 'none'; base-uri 'none'">
 <title>WonBack quote scanner</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#07111a">
@@ -147,7 +147,7 @@ footer{min-height:460px;display:flex;align-items:center}footer .in{width:100%}fo
 #helpme a{display:inline-block;padding:12px 0;font-weight:600}.loaded #helpme{display:none}
 #bring{background:#0a1a26;border-block:1px solid var(--line)}.loaded:not(.bringing) #bring{display:none}
 .bringhead{display:flex;justify-content:space-between;align-items:center;gap:16px}
-.ways{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:22px 0 26px}.ways button{flex-direction:column;align-items:flex-start;text-align:left;border:1px solid var(--line);background:var(--panel);padding:16px 18px;gap:2px}
+.ways{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:22px 0 26px}.ways button{flex-direction:column;align-items:flex-start;text-align:left;border:1px solid var(--line);background:var(--panel);padding:16px 18px;gap:2px}
 .ways b{font-size:19px}.ways span{font-weight:400;color:var(--soft);font-size:15px}.ways [aria-pressed=true]{border:2px solid var(--pad);padding:15px 17px}.ways [aria-pressed=true] b{color:var(--pad)}
 .way{max-width:760px}.way label,.from label{font-weight:600}.from{max-width:420px;display:grid;gap:6px}
 .steps{list-style:none;counter-reset:s;margin:20px 0 22px;padding:0;display:grid;gap:12px}.steps li{counter-increment:s;display:grid;grid-template-columns:32px minmax(0,1fr);gap:12px;align-items:start;font-size:17px;padding-top:2px}.steps li::before{content:counter(s);width:30px;height:30px;border-radius:50%;background:var(--pad);color:var(--ink);font-weight:700;display:grid;place-items:center;margin-top:-2px}
@@ -183,6 +183,11 @@ footer{min-height:460px;display:flex;align-items:center}footer .in{width:100%}fo
 @media(min-width:860px){.checking #toast{bottom:84px}}#keepbox{color-scheme:light}#tomsg{display:none;background:var(--ink);border-color:var(--ink);color:#fff;margin-top:16px;min-height:50px}
 @media(max-width:859px){.loaded #tomsg:not([hidden]){display:flex}.loaded .safe,.loaded #priv{display:none}.loaded .top{padding-bottom:28px}.loaded .helps{margin:0}#msg{margin-top:0}.loaded #pick{min-height:44px;font-size:16px;padding:8px 14px}.acts .quiet{padding:8px 14px}}
 .peek{border:2px solid var(--ink);border-radius:4px;padding:14px 16px;margin:0 0 14px;max-width:36em}.peek p+p{margin-top:10px}.peek .main{min-height:50px}
+/* Photo of a list, and the guide. */
+.gh{font-size:22px;margin:26px 0 8px}.way>.gh:first-child{margin-top:0}.eg{background:var(--pad);color:var(--ink);border-radius:4px;padding:6px 16px;margin:14px 0 10px}.eg table{width:100%;border-collapse:collapse}.eg th,.eg td{text-align:left;padding:9px 10px 9px 0;border:0;border-bottom:1px solid #14202a40;font-size:16px;vertical-align:top;color:var(--ink);background:none;position:static}.eg tr:last-child>*{border-bottom:0}.eg thead th{font-size:14px}.eg td,.eg th{overflow-wrap:normal}.none{border-block:1px solid var(--line);padding:4px 0 18px;margin:24px 0}
+#shotsay{font-weight:600;min-height:1.5em;margin:14px 0}#shotfile:focus-visible+p label{outline:3px solid var(--text);outline-offset:3px}#shotnote{background:var(--warn);color:var(--ink);padding:12px 16px;border-radius:4px;font-weight:600}.shotbox{overflow:auto;max-height:60vh;border:1px solid var(--line);margin:8px 0}.shotbox img{display:block;width:100%;min-width:620px}#shotall summary{min-height:44px;display:flex;align-items:center;cursor:pointer}
+.person .strip{grid-column:1/-1;max-width:100%;overflow-x:auto;border-radius:3px;background:#fff}.person .strip img{display:block;height:auto;max-width:none;width:100%}.swipe{display:none;font-size:14px;color:var(--soft);margin:0;grid-column:1/-1}@media(max-width:639px){.swipe{display:block}}.person .look{grid-column:1/-1;font-size:15px;font-weight:600;color:var(--warn);margin:0}.person input.odd{border:2px solid var(--warn)}
+@media(max-width:480px){.ways{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
 /* Critic 3: what people see and touch. */
 .loaded .pitch h1{display:block;position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 button,.btn{text-align:center}.ways button{text-align:left}
@@ -223,7 +228,7 @@ button,.btn{text-align:center}.ways button{text-align:left}
 #today .open.asked .dock .main{background:var(--ink);border-color:var(--ink);color:#fff}#today .open.asked .dock .main:active{background:#2b3d4b}#today .open.asked .dock .quiet{color:var(--ink)}
 #today .open.asked .bubble{background:#c9d2d6}
 .rise .dock{animation:rise .28s cubic-bezier(.2,.8,.3,1)}@keyframes rise{from{transform:translateY(60px)}}
-.next .who,.next .body{animation:next .32s cubic-bezier(.2,.8,.3,1)}@keyframes next{from{transform:translateX(36px);opacity:0}}
+.next .who,.next .body{animation:next .32s cubic-bezier(.2,.8,.3,1)}@keyframes next{from{transform:translateY(28px);opacity:0}}
 .step .pips .now{animation:now .4s .1s both}@keyframes now{from{box-shadow:inset 0 0 0 2px var(--line)}}
 #plan button,#plan summary{min-height:48px}#plan .pickme{min-height:0;padding:13px 0;margin:-13px 0}#today:empty{display:none}
 /* The ones who wait. */
@@ -265,18 +270,31 @@ button,.btn{text-align:center}.ways button{text-align:left}
 
 <section class="band" id="bring" aria-labelledby="bringh"><div class="in">
 <div class="bringhead"><h2 id="bringh" tabindex="-1">Bring in your quotes</h2><button class="quiet" id="bringx" hidden>Close</button></div>
-<div class="ways" role="group" aria-label="How to bring in your quotes"><button data-way="file" aria-pressed="true"><b>From a file</b><span>Exported from your software</span></button><button data-way="paste" aria-pressed="false"><b>Paste</b><span>Copied from a spreadsheet</span></button><button data-way="type" aria-pressed="false"><b>Type</b><span>From paper or memory</span></button></div>
+<div class="ways" role="group" aria-label="How to bring in your quotes"><button data-way="file" aria-pressed="true"><b>From a file</b><span>Exported from your software</span></button><button data-way="photo" aria-pressed="false"><b>Photo</b><span>Of a screen or printed list</span></button><button data-way="paste" aria-pressed="false"><b>Paste</b><span>Copied from a spreadsheet</span></button><button data-way="type" aria-pressed="false"><b>Type</b><span>From paper or memory</span></button></div>
 <div class="way" id="w-file">
+<h3 class="gh">What your list should look like</h3>
+<p>One row for each quote. Put these headings on top.</p>
+<div class="eg"><table><thead><tr><th scope="col">Heading</th><th scope="col">Example</th><th scope="col">Do we need it?</th></tr></thead><tbody><tr><th scope="row">Customer</th><td>Helen Okafor</td><td><b>Yes</b></td></tr><tr><th scope="row">Amount</th><td>$4,200</td><td><b>Yes</b></td></tr><tr><th scope="row">Phone</th><td>(555) 010-0142</td><td>To text them</td></tr><tr><th scope="row">Job</th><td>New AC unit</td><td>Goes in the message</td></tr><tr><th scope="row">Date sent</th><td>12 Dec 2026</td><td>So we know when to follow up</td></tr><tr><th scope="row">Status</th><td>Sent, Won or Lost</td><td>So we skip people who already answered</td></tr></tbody></table></div>
+<p class="fine">Other columns and other heading names are fine. We show you what we read before you use it.</p>
+<div class="none"><h3 class="gh">No list yet?</h3><ol class="steps"><li>Get the starter sheet. The headings are already in it.</li><li>Open it, delete the example row and fill in one row for each quote.</li><li>Save it, come back here and choose it.</li></ol><p class="row"><button class="quiet" id="starter">Get the starter sheet</button></p></div>
+<h3 class="gh">Get it from your software</h3>
 <div class="from"><label for="soft">Where are your quotes now?</label><select id="soft"></select></div>
 <ol class="steps" id="softsteps"></ol>
-<p class="row"><label class="btn main" for="file">Choose your file</label><button class="quiet" id="starter" hidden>Get the starter sheet</button></p>
+<p class="row"><label class="btn main" for="file">Choose your file</label></p>
 <p class="fine" id="softnote"></p></div>
+<div class="way" id="w-photo" hidden>
+<ol class="steps"><li>Take a photo of your list, or pick a screenshot.</li><li>We fill in what we can read.</li><li>You check each customer against the photo before anything is counted.</li></ol>
+<input type="file" id="shotfile" accept="image/*" class="vh"><p class="row"><label class="btn main" for="shotfile" id="shotpick">Take or choose a photo</label><button class="quiet" id="shotstop" type="button" hidden>Stop</button></p>
+<p id="shotsay" role="status"></p>
+<p class="fine" id="shotfine">Screenshots and clean print read best. Hold the phone straight above the page in good light. Handwriting often fails, so expect to type it.</p>
+<p class="fine" id="shotsafe">Your photo is read on this device and is not uploaded. The first time, this page downloads its reader, about 6 MB.</p></div>
 <div class="way" id="w-paste" hidden>
 <ol class="steps"><li>Open your sheet in Excel, Google Sheets or Numbers.</li><li>Select the rows you want, with the headings if you have them, and copy.</li><li>Tap the box below and paste.</li></ol>
 <label for="ptext">Your copied rows</label><textarea id="ptext" rows="7" autocomplete="off" spellcheck="false" autocapitalize="off" placeholder="Customer    Phone    Job    Amount    Date sent    Status"></textarea>
 <p class="row"><button class="main" id="pgo">Read these rows</button></p><p class="fine">Each row needs a customer and an amount. A phone number lets you text them. A date and a status make the list better.</p></div>
 <div class="way" id="w-type" hidden>
 <p class="fine">Only people who are still waiting for you. Name and amount are enough to start.</p>
+<div id="shot" hidden><p id="shotnote" tabindex="-1"></p><details id="shotall"><summary>See the whole photo</summary><div class="shotbox"><img id="shotimg" alt="Your photo"></div></details></div>
 <div id="people"></div>
 <p class="row"><button class="quiet" id="padd">Add another customer</button></p>
 <p class="row"><button class="main" id="tadd" hidden>Add to my list</button><button class="main" id="tgo">Use this list</button><button class="quiet" id="tsave">Save it as a file</button></p>
@@ -653,14 +671,14 @@ const bizdone=()=>{if(!biz())return $('biz').focus();$('biz').blur();clearTimeou
  xero:['Xero',['Xero has no export button on the quotes list, so use a report.','Run the Receivable Invoice Detail report with the "All quote details" format.','Export it to Excel, then choose that file here.'],'Xero\'s product ideas site'],
  sheet:['Excel, Google Sheets or Numbers',['Each quote needs its own row, with one row of headings on top.','You need a customer and an amount. Phone, job, date sent and status help.','In Google Sheets choose File, Download, CSV. Then choose that file here.'],''],
  other:['Something else',['Look on the quotes or estimates page for Export, Download or Reports.','Choose CSV or Excel if it asks.','No export? Copy the rows from the screen and use Paste.'],''],
- paper:['On paper or in my head',['Use Type to enter the people who are still waiting.','Start with the biggest five. It takes a few minutes.'],'']};
+ paper:['On paper or in my head',['Use Type to enter the people who are still waiting.','Have a printed list? Try Photo. For handwriting, Type is quicker.','Start with the biggest five. It takes a few minutes.'],'']};
 const HEAD=['Customer','Phone','Job','Amount','Date sent','Status'],q=v=>/[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v,csv=rows=>rows.map(r=>r.map(v=>q(String(v))).join(',')).join('\r\n'),err=t=>{$('bringerr').hidden=!t;$('bringerr').textContent=t||''};
 /* A page inside Claude cannot save files for other people, so there it copies the text. */
 const give=async(name,text,b)=>{if(BOXED)return copy(text,b);text=text.replace(/(^|,|\n)("?)(?=[=@]|[+-][^\d\s(,])/g,"$1$2'");const a=document.createElement('a'),u=URL.createObjectURL(new Blob(['\ufeff'+text],{type:'text/csv'}));a.href=u;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),5000);say(name+' saved')};
 $('soft').innerHTML=Object.entries(SOFT).map(([k,v])=>`<option value="${k}">${esc(v[0])}</option>`).join('');
-const soft=()=>{const v=SOFT[$('soft').value];$('softsteps').innerHTML=v[1].map(x=>`<li>${esc(x)}</li>`).join('');$('softnote').textContent=v[2]?'Steps from '+v[2]+'. Menus can change. This is easiest on a computer.':'';$('starter').hidden=$('soft').value!=='sheet';$('starter').textContent=BOXED?'Copy the headings':'Get the starter sheet'};
+const soft=()=>{const v=SOFT[$('soft').value];$('softsteps').innerHTML=v[1].map(x=>`<li>${esc(x)}</li>`).join('');$('softnote').textContent=v[2]?'Steps from '+v[2]+'. Menus can change. This is easiest on a computer.':'';$('starter').textContent=BOXED?'Copy the headings':'Get the starter sheet'};
 $('soft').addEventListener('change',()=>{if($('soft').value==='paper')return way('type');soft()});soft();
-const way=w=>{err();for(const b of document.querySelectorAll('[data-way]'))b.setAttribute('aria-pressed',b.dataset.way===w);for(const x of['file','paste','type'])$('w-'+x).hidden=x!==w;if(w==='type'&&!$('people').children.length)person()};
+const way=w=>{err();for(const b of document.querySelectorAll('[data-way]'))b.setAttribute('aria-pressed',b.dataset.way===w);for(const x of['file','photo','paste','type'])$('w-'+x).hidden=x!==w;if(w==='type'&&!$('people').children.length)person()};
 document.querySelector('.ways').addEventListener('click',e=>{const b=e.target.closest('[data-way]');if(b)way(b.dataset.way)});
 const show=w=>{const on=!!S.name&&R.map.total>-1;$('tadd').hidden=!on;$('tgo').textContent=on?'Replace my list with these':'Use this list';$('tgo').className=on?'quiet':'main';$('pgo').textContent=on?'Replace my list with these rows':'Read these rows';document.body.classList.add('bringing');$('bringx').hidden=!S.name;if(w)way(w);$('bring').scrollIntoView({block:'start'});$('bringh').focus({preventScroll:true})};
 $('bringbtn').addEventListener('click',()=>show('paste'));$('addone').addEventListener('click',()=>{show('type');$('people').querySelector('input')?.focus({preventScroll:true})});$('helplink').addEventListener('click',e=>{e.preventDefault();show('file')});$('bringx').addEventListener('click',()=>{document.body.classList.remove('bringing');$('bringbtn').focus()});
@@ -673,14 +691,38 @@ const send=async(text,name,typed)=>{err();const was=S;await load(new File([text]
 const loose=t=>{t=t.replace(/(^|[^"\d])([$€£]\s?\d{1,3}(?:,\d{3})+(?:\.\d+)?)(?!["\d])/gm,(m,a,v)=>a+v.replace(/,/g,''));const l=t.split(/\r?\n/).filter(x=>x.trim());for(const re of[/ {2,}/g,/ [-–—] /g])if(l.every(x=>x.trim().search(re)>0))return l.map(x=>x.trim().replace(re,'\t')).join('\n');return t};
 $('pgo').addEventListener('click',()=>{const t=$('ptext').value;if(!t.trim())return err('Paste your rows in the box first.');let rows=C.parseCSV(t.includes('\t')?'sep=\t\n'+t:loose(t)).map(r=>r.map(c=>c.replace(/\s+/g,' ').trim()));rows=headless(rows.filter(r=>r.some(Boolean)));if(rows.length<2)return err('We need at least one row with a customer and an amount.');if(!priced(rows))return err('We could not see which part is the amount. Copy the headings too, or put a column called Amount.');send(csv(rows),'Your pasted rows.csv')});
 let n=0;const person=()=>{n++;const d=document.createElement('fieldset');d.className='person';d.innerHTML=`<legend>Customer ${$('people').children.length+1}</legend>`+[['Customer','Name','text','name'],['Amount','Amount','text','off','decimal'],['Phone','Mobile','tel','off'],['Job','Job','text','off'],['Date sent','Date you sent it','date','off']].map(([f,l,t,,im])=>`<label>${l}<input data-f="${f}" type="${t}" autocomplete="off"${im?` inputmode="${im}"`:''} maxlength="80"></label>`).join('')+'<button class="link" type="button" data-drop>Remove</button>';$('people').append(d);return d};
+/* A photo fills the rows, and the owner checks them. Nothing is counted until they press the button. */
+let reader=null,turnN=0,shots=[];
+const shotend=()=>{$('shotstop').hidden=true;$('shotpick').classList.remove('wait');$('shotfile').disabled=false},shotdrop=()=>{$('shot').hidden=true;$('shotimg').removeAttribute('src');$('shotall').open=false;for(const s of $('people').querySelectorAll('.strip,.look,.swipe'))s.remove();$('people').classList.remove('shots')};
+const script=u=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=u;s.onload=ok;s.onerror=()=>no(Error('load'));document.head.append(s)});
+const shrink=(img,side)=>{const w=img.naturalWidth||img.width,h=img.naturalHeight||img.height,k=Math.min(1,side/Math.max(w,h)),c=document.createElement('canvas');c.width=Math.max(1,w*k);c.height=Math.max(1,h*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);return c.toDataURL('image/jpeg',.82)};
+const cut=(c,b)=>{const p=Math.max(8,(b.y1-b.y0)*.35),x=Math.max(0,b.x0-p),y=Math.max(0,b.y0-p),w=Math.min(c.width-x,b.x1-b.x0+2*p),h=Math.min(c.height-y,b.y1-b.y0+2*p),k=Math.min(1,1100/w),o=document.createElement('canvas');o.width=Math.max(1,w*k);o.height=Math.max(1,h*k);o.getContext('2d').drawImage(c,x,y,w,h,0,0,o.width,o.height);return o.toDataURL('image/jpeg',.8)};
+const shotrows=(res,view)=>{const live=res.rows.filter(r=>!r.end),gone=res.rows.length-live.length;for(const f of[...$('people').children])if(![...f.querySelectorAll('input')].some(i=>i.value.trim()))f.remove();let odd=0;
+  for(const r of live){const d=person(),D=r.doubt,set=(f,v)=>{const i=d.querySelector(`[data-f="${f}"]`);i.value=v||'';return i};d.querySelector('legend').insertAdjacentHTML('afterend',`<div class="strip" tabindex="0" role="group" aria-label="This customer in your photo"><img alt="" style="min-width:${Math.round(Math.min(1100,36*Math.max(1,(r.box.x1-r.box.x0)/(r.box.y1-r.box.y0+1))/1.7*1.0))}px" src="${cut(view,r.box)}"></div>${(r.box.x1-r.box.x0)>(r.box.y1-r.box.y0)*9?'<p class="swipe">Swipe the strip to see all of it.</p>':''}`);
+    const says=[];for(const[f,k,v,n]of[['Customer','client',r.client,'Name'],['Amount','total',r.total,'Amount'],['Phone','phone',r.phone,'Mobile'],['Job','title',r.title,''],['Date sent','sent',r.date,'Date']]){const i=set(f,v);if(D[k]){i.classList.add('odd');says.push(n+': '+D[k]);odd++}}
+    if(says.length)d.querySelector('.strip').insertAdjacentHTML('afterend',`<p class="look">${says.map(esc).join('<br>')}</p>`)}
+  $('people').classList.add('shots');return{n:live.length,gone,odd}};
+$('people').addEventListener('input',e=>e.target.classList.remove('odd'));
+$('shotstop').addEventListener('click',()=>{turnN++;if(reader){reader.terminate();reader=null}shotend();$('shotsay').textContent='Stopped.'});
+$('shotfile').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const me=++turnN,ok=()=>me===turnN,say2=t=>{if(ok())$('shotsay').textContent=t};err();say2('Opening your photo');$('shotfile').disabled=true;$('shotpick').classList.add('wait');$('shotstop').hidden=false;
+  let img=null,view=null,res=null,why='';
+  try{if(!self.PHOTO)await script('photo.js');img=await PHOTO.open(f)}catch(x){if(!ok())return;shotend();$('shotsay').textContent='';return err(x.message==='load'?'The photo reader could not be downloaded. Check your internet, or use Type.':'We could not open this picture. Take a screenshot of it and choose that.')}
+  if(!ok())return;
+  if(!BOXED&&typeof WebAssembly==='object'&&typeof Worker==='function')try{if(!reader){say2('Getting the photo reader. This is only slow the first time.');const w=await PHOTO.start(new URL('.',location.href).href,m=>{if(m.status==='recognizing text')$('shotsay').textContent=`Reading your photo, ${Math.round(m.progress*100)}% of this step`});if(!ok())return w.terminate();reader=w}
+    say2('Reading your photo');await new Promise(q=>setTimeout(q,30));const p=PHOTO.prepare(img,0);view=p.view;res=await PHOTO.read(reader,p,C,k=>say2('Reading your photo, step '+k))}catch(x){res=null;why='The photo reader does not work in this browser.';if(reader){try{reader.terminate()}catch{}reader=null}}
+  else why='The photo reader does not work here.';
+  if(!ok())return;shotend();$('shotsay').textContent='';shotdrop();$('shotimg').src=shrink(img,1800);$('shot').hidden=false;way('type');
+  const bad=!res||!res.rows.length||res.unsure;let n;if(bad){if(!$('people').children.length)person();$('shotall').open=true;$('shotnote').textContent=(why||'We could not read this photo well enough.')+' It is open below, so you can type from it.'}
+  else{n=shotrows(res,view);if(!n.n&&!$('people').children.length)person();$('shotnote').textContent=n.n?`We read ${pl(n.n,'customer')}. Check every name, number and amount against the strip from your photo.`+(n.odd?` ${n.odd===1?'1 box':n.odd+' boxes'} with an orange border ${n.odd===1?'needs':'need'} a closer look.`:'')+(n.gone?` We left out ${pl(n.gone,'row')} marked won or lost.`:'')+(res.left.filter(x=>/\d{3}/.test(x)).length?' Some lines were not read. Compare with the whole photo.':''):'Every row in this photo is marked won or lost, so there is nobody to add.'}
+  $('shotnote').focus({preventScroll:true});$('shot').scrollIntoView({block:'start'})});
 $('padd').addEventListener('click',()=>person().querySelector('input').focus());
 $('people').addEventListener('click',e=>{const b=e.target.closest('[data-drop]');if(!b)return;b.closest('fieldset').remove();if(!$('people').children.length)person();[...$('people').children].forEach((f,i)=>f.querySelector('legend').textContent='Customer '+(i+1))});
 const typed=sym=>{const out=[],get=(f,k)=>f.querySelector(`[data-f="${k}"]`).value.trim();for(const f of $('people').children){const v=HEAD.slice(0,5).map(k=>get(f,k));if(!v.some(Boolean))continue;const no=!v[0]?'Customer':!(C.money(v[3],C.moneyStyle([v[3]]))>0)?'Amount':'';if(no){err(no==='Amount'?v[3]?`Write one amount for ${v[0]}, such as 4200 or $4,200.`:`Add an amount for ${v[0]}.`:'One of your customers has no name.');f.querySelector(`[data-f="${no}"]`).focus();return null}/* Plain digits, so 4.500 and 1,200.50 in one list are never read by the same rule. */v[3]=v[3].replace(/\s+/g,' ').replace(/\d[\d.,' ]*(\s*k\b)?|[.,]\d+/i,()=>String(Math.round(C.money(v[3],C.moneyStyle([v[3]]))*100)/100));if(sym&&/^[\d.]+$/.test(v[3]))v[3]='$'+v[3];out.push([...v,'Sent'])}if(!out.length){err('Add at least one customer with a name and an amount.');return null}err();return csv([HEAD,...out])};
-$('tgo').addEventListener('click',()=>{const t=typed(/-(AU|NZ|US|CA)$/.test(navigator.language));if(t){send(t,'Your typed list.csv',true);$('people').innerHTML=''}});
+$('tgo').addEventListener('click',()=>{const t=typed(/-(AU|NZ|US|CA)$/.test(navigator.language));if(t){send(t,'Your typed list.csv',true);$('people').innerHTML='';shotdrop()}});
 /* New people join the list that is open, in its own columns. */
 $('tadd').addEventListener('click',()=>{const t=typed();if(!t)return;const old0=S,add=C.parseCSV(t).slice(1),i=R.headerIndex,head=[...S.rows[i]],map={...R.map},col=(f,n)=>{if(map[f]<0||map[f]===undefined){map[f]=head.length;head.push(n)}return map[f]},comma=map.total>-1&&C.moneyStyle(S.rows.slice(i+1).map(r=>r[map.total]||''))===',',K=['client','phone','title','total','sent'],at=K.map((f,j)=>add.some(r=>r[j])?col(f,HEAD[j]):-1),keys=R.quotes.filter(q=>q.bucket==='open').map(q=>q.key),pick=keys.find(k=>/^(sent|quote sent|awaiting response|open|pending)$/i.test(k))??keys.find(k=>k==='(blank)')??keys.find(k=>!/\bchange|negotiat/i.test(k))??'Sent',st=pick==='(blank)'?'':pick;
   const more=add.map(r=>{const o=Array(head.length).fill('');at.forEach((c,j)=>{if(c>-1)o[c]=j===3&&comma?r[j].replace('.',','):r[j]});if(map.status>-1)o[map.status]=st;return o}),rows=S.rows.map((r,j)=>j===i?head:r);if(rows.length&&C.findHeader(rows).index===i)rows.push(...more);const was=S.sure||mem.ok.includes(shape());
-  S={...S,rows,map,ds:S.ds||(R.dateSlash?R.dateStyle:null),sheets:null,name:S.name,sure:was,added:true};const had=kept,before={S:old0,kept:had};if(kept)keep(true);made=!kept;$('people').innerHTML='';document.body.classList.remove('bringing');cur='';draw();toast(pl(add.length,'customer')+' added.'+(had&&!kept?' The list is now too big to keep on this device, so it is no longer saved here.':''),0,20000);swap=before;$('plan').scrollIntoView({block:'start'});$('planh').focus({preventScroll:true})});
+  S={...S,rows,map,ds:S.ds||(R.dateSlash?R.dateStyle:null),sheets:null,name:S.name,sure:was,added:true};const had=kept,before={S:old0,kept:had};if(kept)keep(true);made=!kept;$('people').innerHTML='';shotdrop();document.body.classList.remove('bringing');cur='';draw();toast(pl(add.length,'customer')+' added.'+(had&&!kept?' The list is now too big to keep on this device, so it is no longer saved here.':''),0,20000);swap=before;$('plan').scrollIntoView({block:'start'});$('planh').focus({preventScroll:true})});
 $('tsave').addEventListener('click',e=>{const t=typed();if(t)give('My open quotes.csv',t,e.currentTarget)});
 $('sample').addEventListener('click',()=>{document.body.classList.remove('bringing');$('tadd').hidden=true;$('tgo').textContent='Use this list';$('tgo').className='main';$('pgo').textContent='Read these rows'})}
 {const net=()=>$('priv').textContent=navigator.onLine===false?(self.XLSX?'You are offline. This page still works.':'You are offline. CSV files still work here.'):'Your file stays in this browser. No signup.';addEventListener('offline',net);addEventListener('online',net)}
