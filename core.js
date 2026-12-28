@@ -27,7 +27,18 @@
       } else cell += c;
     }
     if (cell !== '' || row.length) { row.push(cell); rows.push(row); }
-    return rows.map(r => r.map(norm)).filter(r => r.some(Boolean));
+    const out = rows.map(r => r.map(norm)).filter(r => r.some(Boolean));
+    return sep === ',' ? rejoin(out) : out;
+  }
+  /* A hand-typed "Ann Beck,2,400" has one cell more than the headings, because 2,400 was cut in two. Put it back only when it fits exactly. */
+  function rejoin(rows) {
+    const A = /^(?:[A-Za-z]{0,3}[$€£₹] ?)?\d{1,3}$/, Z = /^\d{3}(?:\.\d+)?$/; let w = 0;
+    return rows.map(r => {
+      if (!w) { if (r.length > 1 && r.filter(Boolean).length > 1 && !r.some(c => /^\W*\d/.test(c))) w = r.length; return r; }
+      if (r.length <= w) return r;
+      const o = []; for (const c of r) { const l = o.length - 1; if (l >= 0 && Z.test(c) && (A.test(o[l]) || /^(?:[A-Za-z]{0,3}[$€£₹] ?)?\d{1,3}(?:,\d{3})+$/.test(o[l]))) o[l] += ',' + c; else o.push(c); }
+      return o.length === w ? o : r;
+    });
   }
   function sniff(text) {
     const lines = []; let q = false, cur = '';
@@ -194,7 +205,7 @@
     if (/^(nope|perdu)$|\b(another|different|other) (direction|way|route)\b|^(called|rang|phoned|spoke|sent|e-?mailed|texted|quoted|messaged|followed up)( back| again| him| her| them)?\s*[-–—,:;/]\s*(no|nope|nah)$/.test(s)) return 'lost';
     if (!/\b(paid|sold|won|deposit)\b/.test(s) && /\b(to|will|should|could|might|may|can|hop\w+|wait\w*|await\w*|once|if|when|until|before)\b.*\b(signed?|accept(ed)?|book(ed)?|approved?)\b/.test(s) && !/^(signed|accepted|approved|booked)|\b(cancel|lost|declin|reject)/.test(s)) return 'open';
     if (/\b(accepted|sold|won|signed|booked)\b/.test(s) && !/\?|\b(if|when|once|may|might|before|until|no|not|never|visit|survey|quote|inspection|site|measure|look|call|callback|chat|meeting|appointment)\b|n't\b/.test(s)) return 'won';
-    if (/^(interested|(will |to |still |needs? to )(decid\w*|think|talk|speak|check|discuss)|spoke|talking|comparing|tb[cad]|lm|en attente|discussing|shopping around|(will|to|gonna|going to) (let (us|me) know|get back|come back))\b/.test(s)) return 'open';
+    if (/^(interested|(will |to |still |needs? to )(decid\w*|think\w*|talk\w*|speak\w*|check|discuss\w*)|spoke|talking|comparing|tb[cad]|lm|en attente|discussing|shopping around|(will|to|gonna|going to) (let (us|me) know|get back|come back))\b/.test(s)) return 'open';
     if (/^(maybe|perhaps|undecided|deciding|considering|think\w*|chas(ing|ed?)|chase up|ring back|call ?back|rang|called|left (a )?(msg|message|vm|voicemail)|vm|no answer|hot|warm|likely|possible)\b/.test(s)) return 'open';
     if (/^(await|pending|waiting|unapprov|unsign|unsold|unaccept)|await|approval (pending|request|requir)|needs? approval|for approval|to be /.test(s)) return 'open';
     if (/approv|accept|convert|\bwon\b|\bsold\b|\binvoiced?\b|closed|\bpaid|\bsigned|booked/.test(s)) return 'won';
