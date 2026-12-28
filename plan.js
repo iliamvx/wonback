@@ -48,13 +48,33 @@
   const phones = v => { const all = []; for (const part of String(v ?? '').replace(/[\u200b-\u200f\u202a-\u202e\u2060-\u2069\ufeff]|^\s*['’](?=[+\d])/g, '').replace(/\((\+\d{1,3})\)/g, '$1 ').replace(/(\+\d{1,3}[\s.\-]*)\(0\)/g, '$1').split(/[\/,;\n]|\bor\b|\be?xt?\.?\s*\d+$/i)) { const s = part.replace(/\b(cell|home|work|mobile|mob|phone|ph|tel|[chwmp])\b[.:]?|[()]\s*(?=[()]|$)/gi, '').trim().replace(/\.0$/, ''), d = s.replace(/\D/g, ''); if (d.length >= 8 && d.length <= 15 && !/(\d)\1{6}$/.test(d) && !/^1?0?123456789?0?$/.test(d) && /^\+?[\d\s().\-]+$/.test(s)) all.push((s[0] === '+' ? '+' : '') + d); } return all; }, phone = v => phones(v)[0] || '';
   const email = v => { const m = String(v ?? '').trim(); return /^[^\s@,;:?&]+@[^\s@,;:?&]+\.[a-z]{2,}$/i.test(m) && !/^(none|no-?e?mail|na|n\.a|test|unknown|no|no-?reply|do-?not-?reply|x+)@|@(none|no-?e?mail|test|example|unknown)\./i.test(m) ? m : ''; };
   const num = q => low(q.fam || q.num).replace(/^[^\d]+(?=\d)/, '').replace(/^0+(?=\d)/, '').replace(/\s+/g, '');
-  const job = q => hash('j' + (q.num ? num(q) + '|' + name(q.client) : name(q.client) + '|' + low(q.title) + '|' + (q.sent ?? '') + (name(q.client) ? '' : '|' + (phone(q.phone).replace(/\D/g, '').slice(-8) || low(email(q.email))))));
+  const tails = q => [...new Set(phones(q.phone).map(p => p.replace(/\D/g, '').slice(-8)))];
+  /* "Mike" on two different numbers is two people. A one-word name counts as the same person only when there is no number or email to go by. */
+  const lone = q => { const n = name(q.client); return n && !n.includes(' ') ? n : ''; }, reach = q => tails(q)[0] || low(email(q.email));
+  const plain = q => name(q.client) + '|' + low(q.title) + '|' + (q.sent ?? '');
+  /* With no quote number and no job, the amount is all that tells two quotes for one person apart. */
+  const job = q => hash('j' + (q.num ? num(q) + '|' + name(q.client) : plain(q) + (name(q.client) && !(lone(q) && reach(q)) ? '' : '|' + reach(q)) + (low(q.title) || !Number.isFinite(q.total) ? '' : '|=' + q.total)));
+  /* Codes from before 29 December 2026, so saved marks are found again. */
+  const old = q => q.num ? '' : hash('j' + plain(q) + (name(q.client) ? '' : '|' + reach(q)));
+  function adopt(quotes, log) {
+    let diff = false;
+    for (const exact of [true, false]) for (const q of quotes) {
+      const a = old(q), b = job(q), e = a && a !== b && !log.jobs[b] && log.jobs[a]; if (!e || exact && e.total !== q.total || !ids(q).some(i => e.ids.includes(i))) continue;
+      log.jobs[b] = Object.assign({}, e, { ids: [...new Set([...e.ids.filter(i => !(nick(q) && i === hash('n' + lone(q)))), ...ids(q)])] }, nick(q) ? { nick: nick(q) } : null); delete log.jobs[a]; diff = true;
+    }
+    return diff;
+  }
   function ids(q) {
     const o = [], n = name(q.client), e = low(email(q.email));
     /* Every number in the cell, so STOP holds for the one that was texted and for the other one. */
-    if (n) o.push(hash('n' + n)); new Set(phones(q.phone).map(p => p.replace(/\D/g, '').slice(-8))).forEach(p => o.push(hash('p' + p))); if (e) o.push(hash('e' + e));
+    if (n && !(lone(q) && reach(q))) o.push(hash('n' + n)); tails(q).forEach(p => o.push(hash('p' + p))); if (e) o.push(hash('e' + e));
     return o.length ? o : [job(q)];
   }
+  /* The bare name of someone we know by number. It links to a row that has only that name, never to another number. */
+  const nick = q => lone(q) && reach(q) ? hash('x' + lone(q)) : '', bare = q => lone(q) && !reach(q) ? hash('x' + lone(q)) : '';
+  /* A stop is wide: a one-word name with less to go by than the one who asked is left alone too. */
+  const halt = q => { const o = ids(q), l = lone(q), p = tails(q).length; if (l) { if (reach(q)) o.push(hash('n' + l)); if (!p) o.push(hash('x' + l)); else if (!email(q.email)) o.push(hash('w' + l)); } return o; };
+  const asks = q => [...ids(q), nick(q), nick(q) && !tails(q).length ? hash('w' + lone(q)) : ''].filter(Boolean);
   /* An office number beside different people's own mobiles does not make them one customer. STOP still covers it. */
   let office = new Set();
   function shared(quotes) {
@@ -70,7 +90,7 @@
   /* log = {stop: {personCode: day}, jobs: {jobCode: {n, last, res, at, until, back, sent, ans, total, ids}}}
      n = messages in this round, sent = all messages, res = ''|replied|later|won|lost, at = day of the mark. */
   const empty = () => ({ stop: Object.create(null), jobs: Object.create(null) });
-  const stopped = (q, log) => ids(q).some(i => log.stop[i]);
+  const stopped = (q, log) => halt(q).some(i => log.stop[i]);
   const LATER = 30, PAUSE = 14, OLD = 180;
   /* A later export may leave finished jobs out, so keep the result once the file has shown it. True when something changed. */
   function remember(quotes, log) {
@@ -85,17 +105,17 @@
   function plan(list, log, today, quotes, blind) {
     office = shared(quotes || list);
     const g = { held: [], sold: [], due: [], wait: [], talk: [], done: [], stop: [], old: [], later: [], marked: [] }, used = new Map(), by = new Map(), state = new Map(), seen = new Set();
-    for (const k in log.jobs) for (const i of log.jobs[k].ids) by.has(i) ? by.get(i).add(k) : by.set(i, new Set([k]));
+    for (const k in log.jobs) for (const i of log.jobs[k].nick ? [...log.jobs[k].ids, log.jobs[k].nick] : log.jobs[k].ids) by.has(i) ? by.get(i).add(k) : by.set(i, new Set([k]));
     if (by.size) for (const q of quotes || list) { const k = job(q), b = state.get(k); state.set(k, b === 'open' || q.bucket === 'open' ? 'open' : q.bucket); }
     /* Who bought, from the file or from the owner's own mark, and which job it was. */
     const bought = new Map(), T = q => low(q.title); for (const q of quotes || list) { const e = log.jobs[job(q)]; if (q.bucket === 'won' || e && e.res === 'won') ids(q).forEach(i => bought.has(i) ? bought.get(i).push(q) : bought.set(i, [q])); }
     const people = Object.keys(log.jobs).filter(k => log.jobs[k].sent && log.jobs[k].last === today);
-    const held = new Set(); for (const q of quotes || list) if (q.hold) ids(q).forEach(i => held.add(i));
+    const held = new Set(); for (const q of quotes || list) if (q.hold) { ids(q).forEach(i => held.add(i)); if (nick(q)) held.add(nick(q)); }
     const beside = [], aside = (q, I) => { if (!I.some(i => seen.has(i))) g.marked.push(Object.assign({}, q, { res: 'stop' })); I.forEach(i => seen.add(i)); };
     for (const q0 of list) {
       const I = ids(q0), k = job(q0), e = log.jobs[k], q = Object.assign({}, q0, { k, n: 0, res: e ? e.res : '', back: !!(e && e.back), sent0: e ? e.sent : 0 });
-      if (I.some(i => log.stop[i])) { g.stop.push(q); /* The one who asked is named, not a colleague on the same office number. */ if (own(q0).some(i => log.stop[i])) aside(q, I); else beside.push([q, I]); continue; }
-      if (I.some(i => held.has(i))) { g.held.push(q); continue; }
+      if (halt(q0).some(i => log.stop[i])) { g.stop.push(q); /* The one who asked is named, not a colleague on the same office number. */ if (own(q0).some(i => log.stop[i]) || lone(q0)) aside(q, I); else beside.push([q, I]); continue; }
+      if (I.some(i => held.has(i)) || held.has(bare(q0))) { g.held.push(q); continue; }
       if (office.size) I.splice(0, I.length, ...own(q0));
       if (q.sold) { g.sold.push(q); continue; }
       if (e && e.seen && blind) { q.saw = e.seen; g.sold.push(q); continue; }
@@ -105,7 +125,7 @@
       if (q.res === 'replied') { g.talk.push(q); continue; }
       const wins = I.flatMap(i => bought.get(i) || []).filter(w => job(w) !== k && Math.max(w.sent ?? Infinity, (log.jobs[job(w)] || {}).res === 'won' ? log.jobs[job(w)].at : 0) >= (q.sent ?? -Infinity)); q.bought = wins.length > 0;
       if (wins.some(w => (log.jobs[job(w)] || {}).res === 'won' && T(q) && T(w) === T(q))) q.same = true; /* left out of the daily list, but the owner can still pick it */
-      const keys = new Set(); I.forEach(i => (by.get(i) || []).forEach(x => keys.add(x)));
+      const keys = new Set(); [...I, bare(q0)].forEach(i => (by.get(i) || []).forEach(x => keys.add(x)));
       /* What happened after this quote was sent counts against it. Older history does not hide a new quote. */
       let last = -Infinity, count = 0, pause = 0, no = 0;
       for (const x of keys) {
@@ -130,6 +150,8 @@
       I.forEach(i => used.set(i, q)); g.due.push(q);
     }
     beside.forEach(x => aside(...x));
+    /* People he can write to come before a name with no number or email. */
+    g.due = [...g.due.filter(q => phone(q.phone) || email(q.email)), ...g.due.filter(q => !phone(q.phone) && !email(q.email))];
     g.sentToday = people.length;
     g.today = g.due.slice(0, Math.max(0, DAILY - g.sentToday));
     return g;
@@ -138,11 +160,18 @@
   /* Apply one mark. Returns what is needed to put it back. */
   function mark(log, a, q, today) {
     const k = job(q), I = ids(q), old = log.jobs[k];
-    if (a === 'stop') { const add = I.filter(i => !log.stop[i]); add.forEach(i => log.stop[i] = today); return { ids: add }; }
-    const e = Object.assign({ n: 0, last: 0, res: '', at: 0, until: 0, back: 0, sent: 0, ans: 0, was: 0, a0: 0, l0: 0, seen: '', seenSum: 0, total: q.total }, old, { total: q.total, ids: [...new Set([...(old ? old.ids : []), ...own(q)])] });
+    if (a === 'stop') { const add = asks(q).filter(i => !log.stop[i]); add.forEach(i => log.stop[i] = today); return { ids: add }; }
+    const e = Object.assign({ n: 0, last: 0, res: '', at: 0, until: 0, back: 0, sent: 0, ans: 0, was: 0, a0: 0, l0: 0, seen: '', seenSum: 0, total: q.total }, old, { total: q.total, ids: [...new Set([...(old ? old.ids : []), ...own(q)])] }, nick(q) ? { nick: nick(q) } : null);
     if (a === 'sent') { if (e.res === 'later') { e.n = 0; e.back = 1; } e.l0 = e.sent ? e.last : 0; e.n++; e.sent++; e.last = today; e.res = ''; }
     else { e.a0 = e.ans; e.res = a; e.at = today; if (a === 'replied' || a === 'later') e.ans = 1; if (a === 'later') { e.until = today + LATER * DAY; e.was = e.n; e.n = 0; e.back = 1; } }
     log.jobs[k] = e; return { k, old, now: sig(e) };
+  }
+  /* The owner corrected a quote. Its history moves with it. */
+  function move(log, a, b) {
+    const k = job(a), n = job(b), e = log.jobs[k], add = stopped(a, log) ? asks(b).filter(i => !log.stop[i]) : [], go = e && k !== n && !log.jobs[n];
+    add.forEach(i => log.stop[i] = Math.max(...halt(a).map(x => log.stop[x] || 0)) || 1);
+    if (go) { log.jobs[n] = Object.assign({}, e, { total: b.total, ids: [...new Set([...e.ids, ...ids(b)])] }, nick(b) ? { nick: nick(b) } : null); delete log.jobs[k]; }
+    return () => { add.forEach(i => delete log.stop[i]); if (go) { log.jobs[k] = e; delete log.jobs[n]; } };
   }
   /* False when the entry was changed since, for example in another tab. Then nothing is touched. */
   function undo(log, u) {
@@ -159,7 +188,7 @@
   }
   /* Put a marked customer back without touching anything else. */
   function putBack(log, q) {
-    if (stopped(q, log)) return ids(q).forEach(i => delete log.stop[i]);
+    if (stopped(q, log)) return halt(q).forEach(i => delete log.stop[i]);
     const k = job(q), o = log.jobs[k]; if (!o) return;
     if (!o.sent) { delete log.jobs[k]; return; }
     const e = log.jobs[k] = Object.assign({}, o, { res: '', until: 0, ans: o.a0 });
@@ -249,10 +278,11 @@
       const i = e.ids.filter(v => typeof v === 'string' && ok(v)); if (!i.length) continue;
       const res = ['replied', 'later', 'won', 'lost'].includes(e.res) ? e.res : '';
       o.jobs[k] = { n: e.n, last: e.last, res, at: num(e.at) || e.last, until: num(e.until), back: e.back ? 1 : 0, was: Number.isInteger(e.was) && e.was > 0 ? e.was : 0, sent: Math.max(num(e.sent), e.n), ans: e.ans || res === 'replied' || res === 'later' ? 1 : 0, a0: e.a0 ? 1 : 0, l0: num(e.l0), seen: ['won', 'lost'].includes(e.seen) ? e.seen : '', seenSum: num(e.seenSum), total: num(e.total), ids: i };
+      if (typeof e.nick === 'string' && ok(e.nick)) o.jobs[k].nick = e.nick;
       if (typeof e.cur === 'string' && /^[A-Z$€£₹.]{1,4}$/i.test(e.cur)) o.jobs[k].cur = e.cur;
     }
     return o;
   }
-  const api = { fill, gaps, settings, job, ids, own, common, name, hello, stopped, plan, mark, undo, unsend, remember, putBack, results, message, subject, phone, email, safe, empty, MAX, GAP, DAILY };
+  const api = { fill, gaps, settings, job, ids, own, common, name, hello, stopped, plan, mark, move, adopt, undo, unsend, remember, putBack, results, message, subject, phone, email, safe, empty, MAX, GAP, DAILY };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.WonBackPlan = api;
 })(typeof self !== 'undefined' ? self : this);

@@ -1,0 +1,23 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//WonBack//Reminder//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:wonback-twice-a-week@iliamvx.github.io
+DTSTAMP:20261228T080000Z
+DTSTART:20270105T070000
+DURATION:PT10M
+RRULE:FREQ=WEEKLY;BYDAY=TU,FR
+SUMMARY:Follow up open quotes
+DESCRIPTION:Add new quotes\, mark who answered and message whoever is due
+ . https://iliamvx.github.io/wonback/
+URL:https://iliamvx.github.io/wonback/
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Follow up open quotes
+TRIGGER:PT0M
+END:VALARM
+END:VEVENT
+END:VCALENDAR
