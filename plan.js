@@ -91,7 +91,7 @@
      n = messages in this round, sent = all messages, res = ''|replied|later|won|lost, at = day of the mark. */
   const empty = () => ({ stop: Object.create(null), jobs: Object.create(null) });
   const stopped = (q, log) => halt(q).some(i => log.stop[i]);
-  const LATER = 30, PAUSE = 14, OLD = 180;
+  const LATER = 30, FAR = 730, PAUSE = 14, OLD = 180;
   /* A later export may leave finished jobs out, so keep the result once the file has shown it. True when something changed. */
   function remember(quotes, log) {
     const file = new Map(); let diff = false;
@@ -130,7 +130,8 @@
       let last = -Infinity, count = 0, pause = 0, no = 0;
       for (const x of keys) {
         const j = log.jobs[x], after = x === k || q.sent === null || q.sent === undefined || Math.max(j.last, j.at || 0) >= q.sent;
-        if (j.n || j.sent) last = Math.max(last, j.sent ? j.last : -Infinity);
+        /* The customer named this day, so an earlier message does not push it back. */
+        if ((j.n || j.sent) && !(x === k && j.res === 'later')) last = Math.max(last, j.sent ? j.last : -Infinity);
         if (after) count += j.n;
         const open = state.get(x) === 'open';
         if (x !== k && after && j.res === 'replied' && open) pause = Math.max(pause, PAUSE - Math.round((today - j.at) / DAY));
@@ -158,12 +159,12 @@
   }
   const sig = e => e ? [e.n, e.sent, e.res, e.until].join() : '';
   /* Apply one mark. Returns what is needed to put it back. */
-  function mark(log, a, q, today) {
+  function mark(log, a, q, today, days) {
     const k = job(q), I = ids(q), old = log.jobs[k];
     if (a === 'stop') { const add = asks(q).filter(i => !log.stop[i]); add.forEach(i => log.stop[i] = today); return { ids: add }; }
     const e = Object.assign({ n: 0, last: 0, res: '', at: 0, until: 0, back: 0, sent: 0, ans: 0, was: 0, a0: 0, l0: 0, seen: '', seenSum: 0, total: q.total }, old, { total: q.total, ids: [...new Set([...(old ? old.ids : []), ...own(q)])] }, nick(q) ? { nick: nick(q) } : null);
     if (a === 'sent') { if (e.res === 'later') { e.n = 0; e.back = 1; } e.l0 = e.sent ? e.last : 0; e.n++; e.sent++; e.last = today; e.res = ''; }
-    else { e.a0 = e.ans; e.res = a; e.at = today; if (a === 'replied' || a === 'later') e.ans = 1; if (a === 'later') { e.until = today + LATER * DAY; e.was = e.n; e.n = 0; e.back = 1; } }
+    else { e.a0 = e.ans; e.res = a; e.at = today; if (a === 'replied' || a === 'later') e.ans = 1; if (a === 'later') { /* The day the customer named, or a month. */ e.until = today + (Number.isInteger(days) && days > 0 && days <= FAR ? days : LATER) * DAY; e.was = e.n; e.n = 0; e.back = 1; } }
     log.jobs[k] = e; return { k, old, now: sig(e) };
   }
   /* The owner corrected a quote. Its history moves with it. */
@@ -285,6 +286,6 @@
     }
     return o;
   }
-  const api = { fill, gaps, settings, job, ids, own, common, name, hello, stopped, plan, mark, move, adopt, undo, unsend, remember, putBack, results, message, subject, phone, email, safe, empty, MAX, GAP, DAILY };
+  const api = { fill, gaps, settings, job, ids, own, common, name, hello, stopped, plan, mark, move, adopt, undo, unsend, remember, putBack, results, message, subject, phone, email, safe, empty, MAX, LATER, FAR, GAP, DAILY };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.WonBackPlan = api;
 })(typeof self !== 'undefined' ? self : this);
