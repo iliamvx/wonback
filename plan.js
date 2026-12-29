@@ -268,7 +268,7 @@
     if (n === 1) return hi + (change ? `Do you still want that change to your ${w}${x}? Tell me what you need and I'll update it. ${LEAVE}` : `Is anything stopping you going ahead with your ${w}${x}, like price or timing? ${LEAVE}`);
     if (change) return hi + `About the change to your ${w}${x}: what would you like different? I'll update it for you. ${LEAVE}`;
     if (q.age === null || q.age > 30) return hi + `Do you still want the work we ${w === 'estimate' ? 'estimated' : 'quoted'}${x}? If yes, I'll check the price is current. ${STOP}`;
-    return hi + `Any questions about the ${w} we sent you${x}? If you'd like to go ahead, let me know. ${LEAVE}`;
+    return hi + `Any questions about the ${w} we sent you${x}? If you'd like to go ahead, let me know and I'll suggest a start date. ${LEAVE}`;
   }
   /* Saved data can be old, edited or broken: keep only well-formed entries. */
   function safe(x) {
