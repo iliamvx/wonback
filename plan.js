@@ -112,8 +112,10 @@
     const people = Object.keys(log.jobs).filter(k => log.jobs[k].sent && log.jobs[k].last === today);
     const held = new Set(); for (const q of quotes || list) if (q.hold) { ids(q).forEach(i => held.add(i)); if (nick(q)) held.add(nick(q)); }
     const beside = [], aside = (q, I) => { if (!I.some(i => seen.has(i))) g.marked.push(Object.assign({}, q, { res: 'stop' })); I.forEach(i => seen.add(i)); };
-    for (const q0 of list) {
-      const I = ids(q0), k = job(q0), e = log.jobs[k], q = Object.assign({}, q0, { k, n: 0, res: e ? e.res : '', back: !!(e && e.back), sent0: e ? e.sent : 0 });
+    /* A day the owner promised comes first, and nothing about the same person's other quotes moves it. STOP still wins. */
+    const promised = q => { const e = log.jobs[job(q)]; return !!(e && e.res === 'later' && e.named && e.until <= today); }, vow = list.filter(promised);
+    for (const q0 of vow.length ? [...vow, ...list.filter(q => !promised(q))] : list) {
+      const kept = vow.includes(q0), I = ids(q0), k = job(q0), e = log.jobs[k], q = Object.assign({}, q0, { k, n: 0, res: e ? e.res : '', back: !!(e && e.back), sent0: e ? e.sent : 0 });
       if (halt(q0).some(i => log.stop[i])) { g.stop.push(q); /* The one who asked is named, not a colleague on the same office number. */ if (own(q0).some(i => log.stop[i]) || lone(q0)) aside(q, I); else beside.push([q, I]); continue; }
       if (I.some(i => held.has(i)) || held.has(bare(q0))) { g.held.push(q); continue; }
       if (office.size) I.splice(0, I.length, ...own(q0));
@@ -138,6 +140,7 @@
         if (x !== k && after && j.res === 'later' && j.until > today) pause = Math.max(pause, Math.round((j.until - today) / DAY));
         if (x !== k && after && j.res === 'lost') no = Math.max(no, OLD - Math.round((today - j.at) / DAY));
       }
+      if (kept) { last = -Infinity; count = pause = no = 0; q.same = false; q.vow = true; }
       q.n = Math.min(count, MAX - 1); q.own = e ? Math.min(e.n, q.n) : 0; if (q.own && q.n === 2) q.own = 2;
       if (e && e.n) g.talk.push(q);
       if (count >= MAX) { g.done.push(q); continue; }
@@ -153,6 +156,7 @@
     beside.forEach(x => aside(...x));
     /* People he can write to come before a name with no number or email. */
     g.due = [...g.due.filter(q => phone(q.phone) || email(q.email)), ...g.due.filter(q => !phone(q.phone) && !email(q.email))];
+    if (vow.length) g.due = [...g.due.filter(q => q.vow), ...g.due.filter(q => !q.vow)];
     g.sentToday = people.length;
     g.today = g.due.slice(0, Math.max(0, DAILY - g.sentToday));
     return g;
@@ -163,9 +167,18 @@
     const k = job(q), I = ids(q), old = log.jobs[k];
     if (a === 'stop') { const add = asks(q).filter(i => !log.stop[i]); add.forEach(i => log.stop[i] = today); return { ids: add }; }
     const e = Object.assign({ n: 0, last: 0, res: '', at: 0, until: 0, back: 0, sent: 0, ans: 0, was: 0, a0: 0, l0: 0, seen: '', seenSum: 0, total: q.total }, old, { total: q.total, ids: [...new Set([...(old ? old.ids : []), ...own(q)])] }, nick(q) ? { nick: nick(q) } : null);
-    if (a === 'sent') { if (e.res === 'later') { e.n = 0; e.back = 1; } e.l0 = e.sent ? e.last : 0; e.n++; e.sent++; e.last = today; e.res = ''; }
-    else { e.a0 = e.ans; e.res = a; e.at = today; if (a === 'replied' || a === 'later') e.ans = 1; if (a === 'later') { /* The day the customer named, or a month. */ e.until = today + (Number.isInteger(days) && days > 0 && days <= FAR ? days : LATER) * DAY; e.was = e.n; e.n = 0; e.back = 1; } }
+    if (a === 'sent') { if (e.res === 'later') { e.n = 0; e.back = 1; } e.l0 = e.sent ? e.last : 0; e.n++; e.sent++; e.last = today; e.res = ''; e.why = ''; }
+    else { e.a0 = e.ans; e.why = ''; /* Which message got the answer. The first answer counts. */ e.on0 = e.on || 0; if (e.n && !e.on && a !== 'lost') e.on = Math.min(e.n, MAX); e.res = a; e.at = today; if (a === 'replied' || a === 'later') e.ans = 1; if (a === 'later') { /* The day the customer named, or a month. */ const own = Number.isInteger(days) && days > 0 && days <= FAR; e.named = own ? 1 : 0; e.until = today + (own ? days : LATER) * DAY; e.was = e.n; e.n = 0; e.back = 1; } }
     log.jobs[k] = e; return { k, old, now: sig(e) };
+  }
+  /* Why the customer said no, as the owner heard it. */
+  const WHY = ['price', 'timing', 'other'];
+  function because(log, k, w) { const e = log.jobs[k]; if (!e || e.res !== 'lost' || !WHY.includes(w)) return false; log.jobs[k] = Object.assign({}, e, { why: w }); return true; }
+  /* What this owner's own marks say so far. */
+  function learn(log) {
+    const r = { on: [0, 0, 0], why: { price: 0, timing: 0, other: 0 } };
+    for (const k in log.jobs) { const e = log.jobs[k]; if (e.on > 0 && e.on <= MAX && e.sent) r.on[e.on - 1]++; if (e.res === 'lost' && WHY.includes(e.why)) r.why[e.why]++; }
+    return r;
   }
   /* The owner corrected a quote. Its history moves with it. */
   function move(log, a, b) {
@@ -192,7 +205,7 @@
     if (stopped(q, log)) return halt(q).forEach(i => delete log.stop[i]);
     const k = job(q), o = log.jobs[k]; if (!o) return;
     if (!o.sent) { delete log.jobs[k]; return; }
-    const e = log.jobs[k] = Object.assign({}, o, { res: '', until: 0, ans: o.a0 });
+    const e = log.jobs[k] = Object.assign({}, o, { res: '', until: 0, ans: o.a0, on: o.on0 || 0, why: '' });
     if (o.res === 'later' && o.was) { e.n = o.was; e.back = 0; }
   }
   /* Jobs the owner messaged about that are now won, by the file or by their own mark. One job counts once. */
@@ -261,12 +274,14 @@
   }
   /* After a question where yes means yes, "If not" is clear. After "is anything wrong?" it would mean the opposite. */
   const STOP = 'If not, reply STOP and I won\'t message again.', LEAVE = 'If you don\'t want it any more, reply STOP and I won\'t message again.';
-  function message(q, biz, word) {
+  /* One useful line the owner adds, ended like a sentence. */
+  const detail = t => { const s = String(t || '').replace(/\s+/g, ' ').trim().replace(/[\s,;:\u2013\u2014-]+$/, ''); return s ? s[0].toUpperCase() + s.slice(1) + (/[.!?\u2026]$/.test(s) ? ' ' : '. ') : ''; };
+  function message(q, biz, word, extra) {
     const hey = casual(hello(q)), n = q.own ?? q.n, b = String(biz || '').trim(), w = word || 'quote', x = subject(q), change = /\bchange|negotiat/i.test(q.key || '');
     const hi = 'Hi' + (hey ? ' ' + hey : '') + ', it\'s ' + (b || '[your business name]') + (/[.!?]$/.test(b) ? ' ' : '. ');
-    if (q.back && !n) return hi + `You asked me to check back about your ${w}${x}. Is now a good time to go ahead? ${LEAVE}`;
-    if (n >= 2) return hi + `This is my last message about your ${w}${x}. If you still want it, let me know. ${STOP}`;
-    if (n === 1) return hi + (change ? `Do you still want that change to your ${w}${x}? Tell me what you need and I'll update it. ${LEAVE}` : `Is anything stopping you going ahead with your ${w}${x}, like price or timing? ${LEAVE}`);
+    if (q.back && !n) return hi + `${q.sent0 === 0 ? 'As agreed, I\'m checking back' : 'You asked me to check back'} about your ${w}${x}. Is now a good time to go ahead? ${LEAVE}`;
+    if (n >= 2) return hi + `This is my last message about your ${w}${x}. Should I close it, or do you still want to go ahead? ${LEAVE}`;
+    if (n === 1) return hi + detail(extra) + (change ? `Do you still want that change to your ${w}${x}? Tell me what you need and I'll update it. ${LEAVE}` : `Is anything stopping you going ahead with your ${w}${x}, like price or timing? ${LEAVE}`);
     if (change) return hi + `About the change to your ${w}${x}: what would you like different? I'll update it for you. ${LEAVE}`;
     if (q.age === null || q.age > 30) return hi + `Do you still want the work we ${w === 'estimate' ? 'estimated' : 'quoted'}${x}? If yes, I'll check the price is current. ${STOP}`;
     return hi + `Any questions about the ${w} we sent you${x}? If you'd like to go ahead, let me know and I'll suggest a start date. ${LEAVE}`;
@@ -280,12 +295,12 @@
       const e = x.jobs[k]; if (!ok(k) || !obj(e) || !Number.isInteger(e.n) || e.n < 0 || !Number.isFinite(e.last) || !Array.isArray(e.ids)) continue;
       const i = e.ids.filter(v => typeof v === 'string' && ok(v)); if (!i.length) continue;
       const res = ['replied', 'later', 'won', 'lost'].includes(e.res) ? e.res : '';
-      o.jobs[k] = { n: e.n, last: e.last, res, at: num(e.at) || e.last, until: num(e.until), back: e.back ? 1 : 0, was: Number.isInteger(e.was) && e.was > 0 ? e.was : 0, sent: Math.max(num(e.sent), e.n), ans: e.ans || res === 'replied' || res === 'later' ? 1 : 0, a0: e.a0 ? 1 : 0, l0: num(e.l0), seen: ['won', 'lost'].includes(e.seen) ? e.seen : '', seenSum: num(e.seenSum), total: num(e.total), ids: i };
+      o.jobs[k] = { n: e.n, last: e.last, res, at: num(e.at) || e.last, until: num(e.until), named: e.named ? 1 : 0, back: e.back ? 1 : 0, was: Number.isInteger(e.was) && e.was > 0 ? e.was : 0, sent: Math.max(num(e.sent), e.n), ans: e.ans || res === 'replied' || res === 'later' ? 1 : 0, a0: e.a0 ? 1 : 0, l0: num(e.l0), seen: ['won', 'lost'].includes(e.seen) ? e.seen : '', seenSum: num(e.seenSum), on: Number.isInteger(e.on) && e.on > 0 && e.on <= MAX ? e.on : 0, on0: Number.isInteger(e.on0) && e.on0 > 0 && e.on0 <= MAX ? e.on0 : 0, why: res === 'lost' && WHY.includes(e.why) ? e.why : '', total: num(e.total), ids: i };
       if (typeof e.nick === 'string' && ok(e.nick)) o.jobs[k].nick = e.nick;
       if (typeof e.cur === 'string' && /^[A-Z$€£₹.]{1,4}$/i.test(e.cur)) o.jobs[k].cur = e.cur;
     }
     return o;
   }
-  const api = { fill, gaps, settings, job, ids, own, common, name, hello, stopped, plan, mark, move, adopt, undo, unsend, remember, putBack, results, message, subject, phone, email, safe, empty, MAX, LATER, FAR, GAP, DAILY };
+  const api = { fill, gaps, settings, job, ids, own, common, name, hello, stopped, plan, mark, because, learn, detail, move, adopt, undo, unsend, remember, putBack, results, message, subject, phone, email, safe, empty, MAX, LATER, FAR, GAP, DAILY };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.WonBackPlan = api;
 })(typeof self !== 'undefined' ? self : this);
