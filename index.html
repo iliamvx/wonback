@@ -247,6 +247,8 @@ button,.btn{text-align:center}.ways button{text-align:left}
 .whenbox{flex:1 1 100%;border-top:1px solid var(--line);padding:12px 0 10px}.whenbox p{margin:0 0 10px}.whenbox label{display:block;font-weight:600;margin:14px 0 6px}.whenbox input{font:inherit;min-height:48px;padding:8px 12px;flex:1 1 170px;min-width:0;max-width:260px;background:var(--panel);color:var(--text);border:1px solid var(--ctl);border-radius:4px}.whenbox .bad{margin:10px 0 0;font-weight:600}
 #typekeepbox{margin-top:16px}#typekeepbox label{display:flex;gap:10px;align-items:center;font-weight:600;min-height:44px}#typekeepbox input{width:24px;height:24px;min-height:0;accent-color:var(--pad)}#typekeepbox small{display:block;color:var(--soft);font-size:15px}
 @media(max-width:379px){.person label:nth-of-type(5){grid-column:1/-1}}
+/* Missed calls. */
+#calls{background:var(--pad);color:var(--ink)}#calls h2{font-size:clamp(36px,6vw,64px);line-height:1.02;max-width:15em;color:var(--ink);margin:0 0 14px}#calls .soon{display:inline-block;background:var(--ink);color:var(--pad);font-weight:700;padding:6px 12px;border-radius:3px;margin:0 0 16px}#calls .big{font-size:clamp(20px,2.6vw,26px);line-height:1.3;margin:0 0 18px}#calls ol{margin:0 0 18px;padding:0;list-style:none;display:grid;gap:14px 28px;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));font-size:18px;line-height:1.45}#calls li{border-top:3px solid var(--ink);padding-top:10px}#calls li b{font-size:1.15em}#calls p{max-width:44em}#calls .row{margin-top:18px}#calls .btn.main{background:var(--ink);color:var(--pad);border-color:var(--ink)}#calls .fine{color:var(--ink);margin-top:12px}#calls a:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
 /* Come back. */
 #again{margin-top:32px;background:var(--panel);border-left:4px solid var(--pad);border-radius:3px;padding:20px clamp(16px,3vw,28px);max-width:44em}#again h3{margin:0 0 6px;font-size:22px}#again .row{margin:14px 0}#again .fine{color:var(--soft);font-size:15px}#againkeep{margin-top:8px;font-weight:600}
 /* Start from memory. */
@@ -385,6 +387,11 @@ body.loaded:not(.all):not(.checking) :is(#factband,#listband,#checkband),body:no
 <div class="check"><div><h3>Columns</h3><div id="cols"></div></div><div><h3>What each status means</h3><div id="sts"></div></div></div>
 <ul id="notes"></ul><p id="done2" hidden><button class="main" id="sure2">Done, this is right now</button></p></details>
 </div></section>
+<section class="band" id="calls" aria-labelledby="callsh"><div class="in"><p class="soon">Coming next, not ready yet</p><h2 id="callsh">On the roof when they ring? Soon, your phone answers for you.</h2>
+<p class="big"><b>We are building a phone assistant for the calls you miss.</b></p>
+<ol><li><b>It answers</b> when you can't, and says straight away that it is an AI.</li><li><b>It asks</b> for their name, their number and the job they need.</li><li><b>You get the details</b>, so you can call them back before they ring someone else.</li></ol>
+<p>It won't give a price or promise a time for you. We are looking for a few tradies to try it first, free.</p>
+<div class="row"><a class="btn main" href="mailto:movahedi.1386sj@gmail.com?subject=Missed%20calls&amp;body=I%20want%20to%20try%20the%20phone%20assistant.%0AMy%20trade%3A%20%0ACalls%20I%20miss%20in%20a%20week%2C%20roughly%3A%20">I want to try it first</a></div><p class="fine">This opens your email app. Nothing opened? Write to movahedi.1386sj@gmail.com.</p></div></section>
 <section class="band" id="tell" aria-labelledby="tellh"><div class="in"><div>
 <h2 id="tellh">Tell Ilia how it went</h2><p>Tap what fits. It takes about ten seconds and decides what gets fixed next.</p>
 <div id="tellpick" role="group" aria-label="How it went"><button aria-pressed="false">It was useful</button><button aria-pressed="false">A number was wrong</button><button aria-pressed="false">It could not read my list</button><button aria-pressed="false">Something was confusing</button><button aria-pressed="false">Something is missing</button></div>
