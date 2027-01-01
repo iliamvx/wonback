@@ -131,6 +131,8 @@
       /* What happened after this quote was sent counts against it. Older history does not hide a new quote. */
       let last = -Infinity, count = 0, pause = 0, no = 0;
       for (const x of keys) {
+        /* Just asked for a review: no quote message on top of it. */
+        if (log.jobs[x].rev > 1) pause = Math.max(pause, GAP[0] - Math.round((today - log.jobs[x].rev) / DAY));
         const j = log.jobs[x], after = x === k || q.sent === null || q.sent === undefined || Math.max(j.last, j.at || 0) >= q.sent;
         /* The customer named this day, so an earlier message does not push it back. */
         if ((j.n || j.sent) && !(x === k && j.res === 'later')) last = Math.max(last, j.sent ? j.last : -Infinity);
@@ -161,7 +163,7 @@
     g.today = g.due.slice(0, Math.max(0, DAILY - g.sentToday));
     return g;
   }
-  const sig = e => e ? [e.n, e.sent, e.res, e.until].join() : '';
+  const sig = e => e ? [e.n, e.sent, e.res, e.until, e.rev || 0].join() : '';
   /* Apply one mark. Returns what is needed to put it back. */
   function mark(log, a, q, today, days) {
     const k = job(q), I = ids(q), old = log.jobs[k];
@@ -182,6 +184,20 @@
     for (const k in log.jobs) { const e = log.jobs[k]; if (e.on > 0 && e.on <= MAX && e.sent) r.on[e.on - 1]++; if (e.res === 'lost' && WHY.includes(e.why)) r.why[e.why]++; }
     return r;
   }
+  /* Won jobs whose customer can be asked for a review: once per person, never someone who said STOP, and never on a day they already got a message. */
+  function reviews(quotes, log, today) {
+    const asked = new Set(), busy = new Set(), held = new Set(), best = new Map(), out = [], all = e => { const l = e.ids.filter(i => !office.has(i)); return l.length ? l : e.ids; };
+    for (const k in log.jobs) { const e = log.jobs[k]; if (e.rev) all(e).forEach(i => asked.add(i)); if (e.sent && e.last === today) all(e).forEach(i => busy.add(i)); }
+    for (const q of quotes) { if (q.hold) { ids(q).forEach(i => held.add(i)); if (nick(q)) held.add(nick(q)); } const k = job(q), e = log.jobs[k]; /* Won by the owner's mark, or by a newer file after a message. */ if (e && (e.res === 'won' || e.sent && q.bucket === 'won') && !e.rev && q.bucket !== 'lost' && (!best.has(k) || q.total === e.total)) best.set(k, q); }
+    for (const [k, q] of [...best].sort((a, b) => Math.max(log.jobs[a[0]].at, log.jobs[a[0]].last) - Math.max(log.jobs[b[0]].at, log.jobs[b[0]].last))) {
+      const I = own(q); if (stopped(q, log) || held.has(bare(q)) || ids(q).some(i => held.has(i)) || I.some(i => asked.has(i))) continue;
+      I.forEach(i => asked.add(i)); out.push(Object.assign({}, q, { k, wait: I.some(i => busy.has(i)) }));
+    }
+    return out;
+  }
+  /* day = asked today, 1 = the owner does not want to ask. */
+  function review(log, k, day) { const old = log.jobs[k]; if (!old || old.rev) return null; log.jobs[k] = Object.assign({}, old, { rev: day }); return { k, old, now: sig(log.jobs[k]) }; }
+  const site = v => { let s = String(v ?? '').trim(); if (s && !/^[a-z][a-z\d+.-]*:/i.test(s)) s = 'https://' + s; return s.length <= 2000 && /^https:\/\/(?:[a-z\d-]+\.)+[a-z]{2,}(?:[\/?#][^\s<>"'\\]*)?$/i.test(s) ? s : ''; };
   /* The owner corrected a quote. Its history moves with it. */
   function move(log, a, b) {
     const k = job(a), n = job(b), e = log.jobs[k], add = stopped(a, log) ? asks(b).filter(i => !log.stop[i]) : [], go = e && k !== n && !log.jobs[n];
@@ -289,6 +305,11 @@
     if (q.age === null || q.age > 30) return hi + `Do you still want the work we ${w === 'estimate' ? 'estimated' : 'quoted'}${x}? If yes, I'll check the price is current. ${STOP}`;
     return hi + `Any questions about the ${w} we sent you${x}? If you'd like to go ahead, let me know and I'll suggest a start date. ${LEAVE}`;
   }
+  /* After the job. Everyone gets the same words, happy or not. */
+  function praise(q, biz, link) {
+    const hey = casual(hello(q)), b = String(biz || '').trim(), x = subject(q);
+    return 'Hi' + (hey ? ' ' + hey : '') + ', it\'s ' + (b || '[your business name]') + (/[.!?]$/.test(b) ? ' ' : '. ') + `Thank you for choosing us for your job${x}. Would you leave us a short, honest review${link ? ' here:\n' + link + '\n' : ' online? '}If you don't want messages from me, reply STOP.`;
+  }
   /* Saved data can be old, edited or broken: keep only well-formed entries. */
   function safe(x) {
     const o = empty(), ok = k => /^[a-z0-9]{14}$/.test(k), obj = v => v && typeof v === 'object' && !Array.isArray(v), num = v => Number.isFinite(v) && v >= 0 ? v : 0;
@@ -298,12 +319,12 @@
       const e = x.jobs[k]; if (!ok(k) || !obj(e) || !Number.isInteger(e.n) || e.n < 0 || !Number.isFinite(e.last) || !Array.isArray(e.ids)) continue;
       const i = e.ids.filter(v => typeof v === 'string' && ok(v)); if (!i.length) continue;
       const res = ['replied', 'later', 'won', 'lost'].includes(e.res) ? e.res : '';
-      o.jobs[k] = { n: e.n, last: e.last, res, at: num(e.at) || e.last, until: num(e.until), named: e.named ? 1 : 0, again: e.again === 1 || e.again === 2 ? e.again : 0, back: e.back ? 1 : 0, was: Number.isInteger(e.was) && e.was > 0 ? e.was : 0, sent: Math.max(num(e.sent), e.n), ans: e.ans || res === 'replied' || res === 'later' ? 1 : 0, a0: e.a0 ? 1 : 0, l0: num(e.l0), seen: ['won', 'lost'].includes(e.seen) ? e.seen : '', seenSum: num(e.seenSum), on: Number.isInteger(e.on) && e.on > 0 && e.on <= MAX ? e.on : 0, on0: Number.isInteger(e.on0) && e.on0 > 0 && e.on0 <= MAX ? e.on0 : 0, why: res === 'lost' && WHY.includes(e.why) ? e.why : '', total: num(e.total), ids: i };
+      o.jobs[k] = { n: e.n, last: e.last, res, at: num(e.at) || e.last, until: num(e.until), named: e.named ? 1 : 0, again: e.again === 1 || e.again === 2 ? e.again : 0, back: e.back ? 1 : 0, was: Number.isInteger(e.was) && e.was > 0 ? e.was : 0, sent: Math.max(num(e.sent), e.n), ans: e.ans || res === 'replied' || res === 'later' ? 1 : 0, a0: e.a0 ? 1 : 0, l0: num(e.l0), seen: ['won', 'lost'].includes(e.seen) ? e.seen : '', seenSum: num(e.seenSum), on: Number.isInteger(e.on) && e.on > 0 && e.on <= MAX ? e.on : 0, on0: Number.isInteger(e.on0) && e.on0 > 0 && e.on0 <= MAX ? e.on0 : 0, why: res === 'lost' && WHY.includes(e.why) ? e.why : '', total: num(e.total), rev: num(e.rev), ids: i };
       if (typeof e.nick === 'string' && ok(e.nick)) o.jobs[k].nick = e.nick;
       if (typeof e.cur === 'string' && /^[A-Z$€£₹.]{1,4}$/i.test(e.cur)) o.jobs[k].cur = e.cur;
     }
     return o;
   }
-  const api = { fill, gaps, settings, job, ids, own, common, name, hello, stopped, plan, mark, because, learn, detail, move, adopt, undo, unsend, remember, putBack, results, message, subject, phone, email, safe, empty, MAX, LATER, FAR, GAP, DAILY };
+  const api = { fill, gaps, settings, job, ids, own, common, name, hello, stopped, plan, mark, because, learn, detail, reviews, review, praise, site, move, adopt, undo, unsend, remember, putBack, results, message, subject, phone, email, safe, empty, MAX, LATER, FAR, GAP, DAILY };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.WonBackPlan = api;
 })(typeof self !== 'undefined' ? self : this);
