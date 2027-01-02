@@ -180,8 +180,8 @@
   function because(log, k, w) { const e = log.jobs[k]; if (!e || e.res !== 'lost' || !WHY.includes(w)) return false; log.jobs[k] = Object.assign({}, e, { why: w }); return true; }
   /* What this owner's own marks say so far. */
   function learn(log) {
-    const r = { on: [0, 0, 0], why: { price: 0, timing: 0, other: 0 } };
-    for (const k in log.jobs) { const e = log.jobs[k]; if (e.on > 0 && e.on <= MAX && e.sent) r.on[e.on - 1]++; if (e.res === 'lost' && WHY.includes(e.why)) r.why[e.why]++; }
+    const r = { on: [0, 0, 0], won: [0, 0, 0], why: { price: 0, timing: 0, other: 0 } };
+    for (const k in log.jobs) { const e = log.jobs[k]; if (e.on > 0 && e.on <= MAX && e.sent) r.on[e.on - 1]++; /* How many messages had gone out when the job was won. It came after them; it may not be because of them. */ if (e.sent && (e.seen ? e.seen === 'won' : e.res === 'won')) r.won[Math.min(e.sent, MAX) - 1]++; if (e.res === 'lost' && WHY.includes(e.why)) r.why[e.why]++; }
     return r;
   }
   /* Won jobs whose customer can be asked for a review: once per person, never someone who said STOP, and never on a day they already got a message. */
